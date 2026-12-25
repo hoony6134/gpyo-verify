@@ -139,6 +139,12 @@ def conf(k, **kw):
             if val is None: c.pop(key, None)
             else: c[key] = val
     return f
+def newline(*path):
+    def f(d):
+        o = d["tally"]["decryptions"][0][0][0]
+        for k in path[:-1]: o = o[k]
+        o[path[-1]] += "\n"
+    return f
 names = lambda n: [f"후보 {i + 1}" for i in range(n)]
 
 cases = [("칸 순서 바꿈", swap_cells), ("합계 증명 변조", edit_proof), ("표 베끼기", copy_ballot), ("표 재사용", replay), ("표 삭제", drop),
@@ -176,7 +182,10 @@ cases = [("칸 순서 바꿈", swap_cells), ("합계 증명 변조", edit_proof)
          ("순위: 칸 수가 같은 단일 선택(선택지 9개)으로", conf(R1, type=None, options=names(9)), "증명"),
          ("순위: 칸 수가 같은 다른 순위 설정(후보 9명 1순위만)으로", conf(R2, options=names(9), depth=1), "증명"),
          ("순위: 기권 허용 4명을 후보 5명으로 (칸 수는 같음)", conf(RB, options=names(5), allowBlank=None), "증명"),
-         ("순위: 모르는 문항 유형", conf(R1, type="borda"), "모르는 유형")]
+         ("순위: 모르는 문항 유형", conf(R1, type="borda"), "모르는 유형"),
+         # 형식: 16진 값 끝에 줄바꿈 (값은 같게 읽히지만 정해진 표기가 아니다)
+         ("복호화 조각 끝에 줄바꿈", newline("d"), "점 형식"),
+         ("복호화 증명 끝에 줄바꿈", newline("proof", "z"), "스칼라 형식")]
 if THRESHOLD:
     from tamper_threshold import threshold_cases
     cases += threshold_cases(doc, json.load(open(sys.argv[2])), dict(HK=HK, HS=HS, NEED=NEED, TAG=TAG, CON=CON, R1=R1, reseal=reseal, forged_contest=forged_contest, cells=cells))

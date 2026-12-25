@@ -62,7 +62,23 @@ def threshold_cases(doc, vectors, env):
             else: kg.setdefault("complaints", []).extend(r["complaints"])
     def bad_share_hidden(d):
         bad_share(d); del KG(d)["complaints"]  # 투표함이 불만을 숨긴다: 그래도 위원 2 의 확인이 없다
-    def false_complaint(d): KG(d)["complaints"] = [T.complaint(eid, KG(d), 0, 2, SS[0])]
+    def false_complaint(d):  # 위원 0 이 확인 대신 (맞는 몫에) 불만을 낸다
+        KG(d)["confirms"][0] = None; KG(d)["complaints"] = [T.complaint(eid, KG(d), 0, 2, SS[0])]
+    def late_complaint(d): KG(d)["complaints"] = [T.complaint(eid, KG(d), 0, 2, SS[0])]  # 공유 비밀과 증명은 진짜다
+    def confirm_and_complain(d):  # 진행 중인 의식: 위원 2 는 아직 확인하지 않았고, 이미 확인한 위원 0 이 불만도 낸다
+        KG(d)["confirms"][2] = None; late_complaint(d)
+    def complaints_as(v):
+        def f(d): KG(d)["complaints"] = v
+        return f
+    # 형식: 끝에 줄바꿈이 붙은 값 ($ 로 끝나는 정규식을 match 로 쓰면 통과한다), 소수점·지수로 적은 정수
+    def nl_key(d): KG(d)["keys"][0]["e"] += "\n"
+    def nl_sig(d): KG(d)["confirms"][1]["sig"]["z"] += "\n"
+    def nl_commit(d): KG(d)["deals"][1]["commitments"][0] += "\n"
+    def nl_share(d): KG(d)["deals"][0]["shares"][1] += "\n"
+    def nl_token(d): d["entries"][0]["token"] += "\n"
+    def float_list(d): TL(d)["trustees"] = [0.0, 2]
+    def float_complaint(d):
+        false_complaint(d); KG(d)["complaints"][0]["by"] = 0.0
     def complaint_wrong_secret(d):
         c = T.complaint(eid, KG(d), 0, 2, SS[0]); c["k"] = other; KG(d)["complaints"] = [c]
     def complaint_by_outsider(d):  # 위원 1 이 만든 불만을 위원 0 의 이름으로
@@ -153,7 +169,25 @@ def threshold_cases(doc, vectors, env):
         ("문턱: 암호화한 몫을 변조", share_flip, "분배 서명"),
         ("문턱: 틀린 몫을 보냄 (받은 위원이 불만 제기)", bad_share, "불만 제기로 중단"),
         ("문턱: 틀린 몫을 보내고 투표함이 불만을 숨김", bad_share_hidden, "끝나지 않음"),
-        ("문턱: 맞는 몫에 거짓 불만을 덧붙임", false_complaint, "불만 제기로 중단"),
+        ("문턱: 확인 대신 맞는 몫에 거짓 불만을 냄", false_complaint, "불만 제기로 중단"),
+        ("문턱: 끝난 의식에 불만을 덧붙임 (확인한 위원의 불만)", late_complaint, "확인한 위원은 불만을 낼 수 없음"),
+        ("문턱: 진행 중인 의식에서 이미 확인한 위원이 불만도 냄", confirm_and_complain, "확인한 위원은 불만을 낼 수 없음"),
+        ("문턱: complaints 가 null", complaints_as(None), "불만 기록의 형식"),
+        ("문턱: complaints 가 {}", complaints_as({}), "불만 기록의 형식"),
+        ("문턱: complaints 가 false", complaints_as(False), "불만 기록의 형식"),
+        ("문턱: complaints 가 0", complaints_as(0), "불만 기록의 형식"),
+        ("문턱: complaints 가 빈 문자열", complaints_as(""), "불만 기록의 형식"),
+        ("문턱: 의식 이름 끝에 줄바꿈", setp(ceremony=kg0["ceremony"] + "\n"), "의식 이름"),
+        ("문턱: 통신 키 끝에 줄바꿈", nl_key, "통신 키 기록의 형식"),
+        ("문턱: 확인 서명의 z 끝에 줄바꿈", nl_sig, "확인 기록의 형식"),
+        ("문턱: 커밋 끝에 줄바꿈", nl_commit, "커밋 수"),
+        ("문턱: 암호화한 몫 끝에 줄바꿈", nl_share, "몫의 형식"),
+        ("문턱: 투표권 끝에 줄바꿈", nl_token, "투표권 형식"),
+        ("문턱: t 를 2.0 으로 적음", setp(t=2.0), "문턱 설정"),
+        ("문턱: n 을 3.0 으로 적음", setp(n=3.0), "문턱 설정"),
+        ("문턱: t 를 true 로 적음 (n = 1 인 척)", setp(t=True), "문턱 설정"),
+        ("문턱: 위원 목록의 번호를 0.0 으로 적음", float_list, "위원 목록"),
+        ("문턱: 불만의 위원 번호를 0.0 으로 적음", float_complaint, "불만 기록의 위원 번호"),
         ("문턱: 불만의 공유 비밀을 다른 값으로", complaint_wrong_secret, "공유 비밀 증명"),
         ("문턱: 남이 만든 불만을 다른 위원의 이름으로", complaint_by_outsider, "공유 비밀 증명"),
         ("문턱: 확인 하나를 뺌", drop_confirm, "끝나지 않음"),
