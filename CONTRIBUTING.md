@@ -16,6 +16,7 @@
 
 ```bash
 python3 verify.py vectors/board.json && python3 test_tamper.py vectors/board.json
+python3 verify.py vectors/board-threshold.json && python3 test_dkg.py vectors/dkg.json && python3 test_tamper.py vectors/board-threshold.json vectors/dkg.json
 ```
 
 4. 풀 리퀘스트에는 무엇을 왜 바꿨는지, 어떻게 확인했는지 적어 주세요.
