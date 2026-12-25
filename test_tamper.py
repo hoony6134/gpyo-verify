@@ -3,9 +3,15 @@
 
 순위 선택 문항에 대해서는 "증명을 지어낸 부정 표"도 만든다. 정직한 증명 절차를 그대로 따르되 허용되지 않는 값을 넣고,
 검증 코드와 체인까지 다시 맞춰서 남는 결함이 증명 하나뿐이도록 한다.
+
+문턱 방식(t-of-n)의 기록이면 키 생성 의식과 문턱 복호화에 대한 변조도 시험한다. 이때는 시험용 비밀이 든 사례 파일이 필요하다.
+"서명은 맞지만 내용이 틀린" 기록이나 위원들이 공모한 경우까지 만들어 보기 위해서다.
+
+사용: python3 test_tamper.py vectors/board.json
+      python3 test_tamper.py vectors/board-threshold.json vectors/dkg.json
 """
 import copy, hashlib, json, secrets, sys
-from verify import (verify, L, BASE, ZERO, Contest, H, add, ballot_ctx, check_ballot, encode, mul, negp, point, table)
+from verify import (verify, L, BASE, ZERO, Contest, H, add, ballot_ctx, ceremony, check_ballot, election_key, encode, mul, negp, point, table)
 
 doc = json.load(open(sys.argv[1]))
 assert verify(doc) == doc["tally"]["counts"]
@@ -30,8 +36,12 @@ def share_z(d): p = T(d)["decryptions"][1][0][1]["proof"]; p["z"] = bump(p["z"])
 def fake_token(d): E(d)[2]["token"] = "ab" * 32
 def sig(d): s = E(d)[2]["signature"]; E(d)[2]["signature"] = s[:-2] + ("00" if s[-2:] != "00" else "01")
 def receipt(d): E(d)[3]["receipt"] = "00" * 32
-def pok(d): p = d["election"]["trustees"][1]["pok"]; p["z"] = bump(p["z"])
-def key(d): d["election"]["trustees"][0] = d["election"]["trustees"][1]
+THRESHOLD = "keygen" in doc["election"]
+KG = lambda d: d["election"]["keygen"]
+def pok(d):
+    p = KG(d)["deals"][1]["pok"] if THRESHOLD else d["election"]["trustees"][1]["pok"]; p["z"] = bump(p["z"])
+def key(d):
+    part = KG(d)["keys"] if THRESHOLD else d["election"]["trustees"]; part[0] = part[1]
 def space(d): E(d)[0]["ballot"] = E(d)[0]["ballot"].replace(",", ", ", 1)
 def upper(d): E(d)[0]["ballot"] = E(d)[0]["ballot"].upper()
 def other_election(d): d["election"]["id"] += "x"
@@ -39,19 +49,18 @@ def no_revote(d): d["election"]["allowRevote"] = False
 
 # ── 순위 선택 문항 (기록의 문항 2·3: 후보 3명 2순위까지, 문항 4: 후보 4명 1순위만·기권 허용) ──
 EL = doc["election"]
-CON = [Contest(EL["id"], k, c) for k, c in enumerate(EL["contests"])]
+HK, HS, NEED, TAG = election_key(EL)  # 선거 공개키, 위원별 검증 키, 문턱(전원 방식이면 None), 키 꼬리표
+CON = [Contest(EL["id"], k, c, TAG) for k, c in enumerate(EL["contests"])]
 RANKED = [k for k, c in enumerate(CON) if c.tuples is not None]
 R1, R2, RB = RANKED[0], RANKED[1], RANKED[2]
 assert CON[R1].cells == CON[R2].cells == 9 and CON[RB].blank and CON[RB].cells == 5
-HK = ZERO
-for t in EL["trustees"]: HK = add(HK, point(t["h"]))
 HK_T = table(HK)
 hx = lambda x: format(x, "064x")
 dumps = lambda v: json.dumps(v, separators=(",", ":"))
 
-def reseal(d):
+def reseal(d, tag=TAG):
     """검증 코드와 체인을 처음부터 다시 맞춘다 (투표함이 기록을 통째로 다시 쓴 경우)."""
-    prev = hashlib.sha256(f"gpyo/chain|{d['election']['id']}".encode()).hexdigest()
+    prev = hashlib.sha256(f"gpyo/chain|{d['election']['id']}{tag}".encode()).hexdigest()
     for en in E(d):
         en["receipt"] = hashlib.sha256(en["ballot"].encode()).hexdigest()
         prev = en["chainHash"] = hashlib.sha256(f"{prev}|{en['token']}|{en['revision']}|{en['receipt']}".encode()).hexdigest()
@@ -61,9 +70,9 @@ def edit(d, i, f):
     v, other = json.loads(E(d)[i]["ballot"]), json.loads(E(d)[(i + 1) % len(E(d))]["ballot"])
     f(v, other); E(d)[i]["ballot"] = dumps(v); reseal(d)
 
-def forged_contest(k, token, values):
+def forged_contest(k, token, values, con=None):
     """문항 k 의 칸에 values 를 암호화하고, 정직한 증명자의 절차로 증명을 만든다. 거짓 명제에서는 이것이 (이길 수 없는) 최선이다."""
-    base, n = CON[k].base(token), len(values)
+    base, n = (con or CON[k]).base(token), len(values)
     rs = [secrets.randbelow(L) for _ in values]
     cts = [(mul(BASE, r), add(mul(HK, r), mul(BASE, m))) for m, r in zip(values, rs)]
     raw = [(encode(a), encode(b)) for a, b in cts]
@@ -168,6 +177,9 @@ cases = [("칸 순서 바꿈", swap_cells), ("합계 증명 변조", edit_proof)
          ("순위: 칸 수가 같은 다른 순위 설정(후보 9명 1순위만)으로", conf(R2, options=names(9), depth=1), "증명"),
          ("순위: 기권 허용 4명을 후보 5명으로 (칸 수는 같음)", conf(RB, options=names(5), allowBlank=None), "증명"),
          ("순위: 모르는 문항 유형", conf(R1, type="borda"), "모르는 유형")]
+if THRESHOLD:
+    from tamper_threshold import threshold_cases
+    cases += threshold_cases(doc, json.load(open(sys.argv[2])), dict(HK=HK, HS=HS, NEED=NEED, TAG=TAG, CON=CON, R1=R1, reseal=reseal, forged_contest=forged_contest, cells=cells))
 fail = 0
 for name, f, *why in cases:
     d = copy.deepcopy(doc); f(d)
