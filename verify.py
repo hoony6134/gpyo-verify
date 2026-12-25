@@ -132,7 +132,7 @@ def pss_verify(n, e, msg, sig):
 # ── 프로토콜 (PROTOCOL.md 의 명세를 보고 따로 구현) ──
 u32 = lambda n: n.to_bytes(4, "big")
 sha256 = lambda b: hashlib.sha256(b).hexdigest()
-HEX64 = re.compile(r"^[0-9a-f]{64}$")
+HEX64 = re.compile(r"[0-9a-f]{64}")  # 언제나 fullmatch 로 쓴다 ($ 는 줄바꿈 앞에서도 맞는다)
 
 def H(domain, ctx, elems):
     h = hashlib.sha512()
@@ -141,13 +141,13 @@ def H(domain, ctx, elems):
     return int.from_bytes(h.digest(), "big") % L
 
 def scalar(s):
-    if not isinstance(s, str) or not HEX64.match(s): raise ValueError("스칼라 형식")
+    if not isinstance(s, str) or not HEX64.fullmatch(s): raise ValueError("스칼라 형식")
     x = int(s, 16)
     if x >= L: raise ValueError("스칼라 범위")
     return x
 
 def point(s):
-    if not isinstance(s, str) or not HEX64.match(s): raise ValueError("점 형식")
+    if not isinstance(s, str) or not HEX64.fullmatch(s): raise ValueError("점 형식")
     return decode(bytes.fromhex(s))
 
 def recommit(b1, b2, y1, y2, c, z, t1=None, t2=None):
@@ -281,9 +281,9 @@ def ranked_results(election, counts, order=None):
 
 # ── 문턱 방식의 키 생성 의식 (PROTOCOL.md 9절) ──
 MAX_TRUSTEES = 32
-HEX128 = re.compile(r"^[0-9a-f]{128}$")
-CEREMONY = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
-is64 = lambda s: isinstance(s, str) and bool(HEX64.match(s))
+HEX128 = re.compile(r"[0-9a-f]{128}")
+CEREMONY = re.compile(r"[A-Za-z0-9._-]{1,64}")
+is64 = lambda s: isinstance(s, str) and bool(HEX64.fullmatch(s))
 is_proof = lambda p: isinstance(p, dict) and set(p) == {"c", "z"} and is64(p["c"]) and is64(p["z"])
 sha256s = lambda s: hashlib.sha256(s.encode()).hexdigest()
 
@@ -331,10 +331,10 @@ def ceremony(eid, kg):
         raise ValueError("키 생성 기록의 형식")
     t, n = kg["t"], kg["n"]
     if kg["mode"] != "threshold" or type(t) is not int or type(n) is not int or not 1 <= t <= n <= MAX_TRUSTEES: raise ValueError("문턱 설정")
-    if not isinstance(kg["ceremony"], str) or not CEREMONY.match(kg["ceremony"]): raise ValueError("의식 이름")
+    if not isinstance(kg["ceremony"], str) or not CEREMONY.fullmatch(kg["ceremony"]): raise ValueError("의식 이름")
     for part in ("keys", "deals", "confirms"):
         if not isinstance(kg[part], list) or len(kg[part]) != n: raise ValueError("키 생성 기록의 자리 수")
-    complaints = kg.get("complaints") or []
+    complaints = kg.get("complaints", [])  # 없어도 되지만, 있으면 배열이어야 한다 (null 도 안 된다)
     if not isinstance(complaints, list): raise ValueError("불만 기록의 형식")
     kctx = f"gpyo/dkg|{eid}|{t}|{n}|{kg['ceremony']}"
     missing = lambda part: [i for i, r in enumerate(kg[part]) if r is None]
@@ -360,7 +360,7 @@ def ceremony(eid, kg):
         cm, sh = r["commitments"], r["shares"]
         if not isinstance(cm, list) or len(cm) != t or not all(is64(x) for x in cm): raise ValueError(f"위원 {i}: 커밋 수")
         if not isinstance(sh, list) or len(sh) != n: raise ValueError(f"위원 {i}: 몫의 수")
-        if not all(x is None if j == i else isinstance(x, str) and bool(HEX128.match(x)) for j, x in enumerate(sh)): raise ValueError(f"위원 {i}: 몫의 형식")
+        if not all(x is None if j == i else isinstance(x, str) and bool(HEX128.fullmatch(x)) for j, x in enumerate(sh)): raise ValueError(f"위원 {i}: 몫의 형식")
         body = sha256s(",".join(cm) + f"|{r['pok']['c']}|{r['pok']['z']}|" + ",".join(x or "" for x in sh))
         commits = [point(x) for x in cm]
         if not verify_know("dkg-deal", f"{kctx}|{r1}|deal|{i}|{body}", E[i], scalar(r["sig"]["c"]), scalar(r["sig"]["z"])): raise ValueError(f"위원 {i}: 분배 서명")
@@ -385,6 +385,8 @@ def ceremony(eid, kg):
         k = point(c["k"])
         if eq(k, ZERO) or not verify_eq("dkg-complaint", f"{kctx}|{r2}|complaint|{by}|{ag}".encode(), BASE, E[ag], E[by], k, scalar(c["proof"]["c"]), scalar(c["proof"]["z"]), BASE_T):
             raise ValueError(f"위원 {by} 의 불만: 공유 비밀 증명")
+        # 확인과 불만은 한 위원이 둘 중 하나만 낸다. 그래서 n 명이 모두 확인한 의식은 뒤집을 수 없다 (9.7절)
+        if kg["confirms"][by] is not None: raise ValueError(f"위원 {by}: 확인한 위원은 불만을 낼 수 없음")
         s = open_share(k, f"{kctx}|{r1}|share|{ag}|{by}", kg["deals"][ag]["shares"][by])
         good = s is not None and eq(mul_table(BASE_T, s), commit_eval(C[ag], by + 1))
         res["verdicts"].append({"by": by, "against": ag, "atFault": by if good else ag})
@@ -434,7 +436,7 @@ def verify(doc):
     last, prev = {}, sha256(f"gpyo/chain|{eid}{tag}".encode())
     for i, en in enumerate(doc["entries"]):
         tok = en["token"]
-        if not HEX64.match(tok): raise ValueError(f"기록 {i}: 투표권 형식")
+        if not HEX64.fullmatch(tok): raise ValueError(f"기록 {i}: 투표권 형식")
         if not pss_verify(rsa_n, rsa_e, f"gpyo/token|{eid}|{tok}".encode(), bytes.fromhex(en["signature"])):
             raise ValueError(f"기록 {i}: 투표권 서명")
         want = last[tok][0] + 1 if tok in last else 0
