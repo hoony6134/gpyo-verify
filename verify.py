@@ -2,13 +2,15 @@
 """지표 독립 검증기.
 
 게시판 기록(gpyo-board/v1 JSON)만 읽어서 선거 결과를 처음부터 다시 검증한다.
+개표 위원 키는 전원 방식(n-of-n)과 문턱 방식(t-of-n, 분산 키 생성 의식의 기록을 처음부터 검증)을 모두 다룬다.
 서비스 코드(gpyo-crypto)를 한 줄도 쓰지 않고, 표준 라이브러리만 쓴다.
 타원곡선(RFC 9496)과 RSA-PSS(RFC 8017) 검증도 여기서 직접 구현한다.
 서로 다른 언어·다른 연산 코드로 쓴 두 구현이 같은 결론을 내는지가 이 도구의 목적이다.
 
 사용: python3 verify.py board.json [--json]
+      python3 verify.py --ceremony ceremony.json   (키 생성 의식의 기록 {"id", "keygen"} 만 확인: 어디까지 왔는지, 중단됐다면 누구 잘못인지)
 """
-import hashlib, itertools, json, re, sys
+import hashlib, hmac, itertools, json, re, sys
 
 # ── ristretto255 (RFC 9496) ──
 P = 2**255 - 19
@@ -158,6 +160,11 @@ def verify_eq(domain, ctx, b1, b2, y1, y2, c, z, t1=None, t2=None):
     A, B = recommit(b1, b2, y1, y2, c, z, t1, t2)
     return H(domain, ctx, [b1, b2, y1, y2, A, B]) == c
 
+def verify_know(domain, ctx, y, c, z):
+    """Schnorr: y = g^x 의 x 를 안다 (문맥에 메시지가 있으면 y 로 검증하는 서명). y 가 항등원이면 거부."""
+    if eq(y, ZERO): return False
+    return H(domain, ctx.encode(), [y, add(mul_table(BASE_T, z), negp(mul(y, c)))]) == c
+
 def ballot_ctx(base, raw_cts, i):
     parts = [base, u32(len(raw_cts))] + [x for c in raw_cts for x in c] + [u32(i)]
     return b"".join(u32(len(p)) + p for p in parts)
@@ -175,10 +182,10 @@ def ranked_tuples(n, depth, blank):
     return out
 
 class Contest:
-    """문항 하나: 칸 수, 순위 조합(순위 선택일 때), 증명 문맥의 바탕."""
-    def __init__(self, eid, index, c):
+    """문항 하나: 칸 수, 순위 조합(순위 선택일 때), 증명 문맥의 바탕. tag 는 키 꼬리표(전원 방식이면 빈 문자열)."""
+    def __init__(self, eid, index, c, tag=""):
         if not isinstance(c.get("options"), list) or not c["options"]: raise ValueError(f"문항 {index}: 형식")
-        self.eid, self.index, self.n, self.conf = eid, index, len(c["options"]), c
+        self.eid, self.index, self.n, self.conf, self.tag = eid, index, len(c["options"]), c, tag
         kind = c.get("type", "choice")
         if kind == "choice":
             if "depth" in c or "allowBlank" in c: raise ValueError(f"문항 {index}: 단일 선택에 순위 설정")
@@ -192,8 +199,8 @@ class Contest:
             raise ValueError(f"문항 {index}: 모르는 유형 {kind!r}")
 
     def base(self, token):
-        if self.tuples is None: return f"gpyo/ballot|{self.eid}|{self.index}|{token}".encode()
-        return f"gpyo/ranked|{self.eid}|{self.index}|{token}|{self.n}|{self.depth}|{1 if self.blank else 0}".encode()
+        if self.tuples is None: return f"gpyo/ballot|{self.eid}|{self.index}|{token}{self.tag}".encode()
+        return f"gpyo/ranked|{self.eid}|{self.index}|{token}|{self.n}|{self.depth}|{1 if self.blank else 0}{self.tag}".encode()
 
 def check_ballot(contests, hk, token, ballot, hk_t=None):
     """표 문자열의 모든 증명을 확인하고 문항별 암호문 목록을 돌려준다. hk_t 는 table(hk) (없으면 만든다)."""
@@ -272,15 +279,139 @@ def ranked_results(election, counts, order=None):
             out[k] = ranked_rounds(con.n, con.tuples, counts[k], c.get("denominator") or "continuing", c.get("tieBreak") or "lookback", order)
     return out
 
-def verify(doc):
-    """검증에 성공하면 [문항][칸] 득표를 돌려주고, 하나라도 틀리면 예외를 던진다. 순위 선택 문항의 칸은 순위 조합이다."""
-    if doc.get("format") != "gpyo-board/v1": raise ValueError("형식")
-    e = doc["election"]; eid = e["id"]
-    contests = [Contest(eid, k, c) for k, c in enumerate(e["contests"])]
-    rsa_n, rsa_e = int(e["issuerKey"]["n"], 16), int(e["issuerKey"]["e"], 16)
-    # 1. 개표 위원 키
+# ── 문턱 방식의 키 생성 의식 (PROTOCOL.md 9절) ──
+MAX_TRUSTEES = 32
+HEX128 = re.compile(r"^[0-9a-f]{128}$")
+CEREMONY = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+is64 = lambda s: isinstance(s, str) and bool(HEX64.match(s))
+is_proof = lambda p: isinstance(p, dict) and set(p) == {"c", "z"} and is64(p["c"]) and is64(p["z"])
+sha256s = lambda s: hashlib.sha256(s.encode()).hexdigest()
+
+def hkdf_sha256(ikm, info, n):
+    """RFC 5869, 솔트 없음(0 으로 채운 32바이트)."""
+    prk = hmac.new(bytes(32), ikm, hashlib.sha256).digest()
+    out, block, i = b"", b"", 1
+    while len(out) < n:
+        block = hmac.new(prk, block + info + bytes([i]), hashlib.sha256).digest(); out += block; i += 1
+    return out[:n]
+
+def open_share(k, info, wire):
+    """공유 비밀 k 로 몫의 암호문을 푼다. 인증 태그가 틀리거나 스칼라가 아니면 None."""
+    okm = hkdf_sha256(encode(k), info.encode(), 64)
+    ct, tag = bytes.fromhex(wire[:64]), wire[64:]
+    if hmac.new(okm[32:], ct, hashlib.sha256).hexdigest() != tag: return None
+    s = int.from_bytes(bytes(a ^ b for a, b in zip(ct, okm[:32])), "big")
+    return s if s < L else None
+
+def commit_eval(commits, x):
+    """g^f(x) = ∏ C_k^(x^k)"""
+    r = ZERO
+    for c in reversed(commits): r = add(mul(r, x), c)
+    return r
+
+def lagrange_at_zero(xs):
+    """λ_j = ∏_{m≠j} x_m / (x_m − x_j) mod q. 점은 0 이 아니고 서로 달라야 한다."""
+    if any(x % L == 0 for x in xs) or len({x % L for x in xs}) != len(xs): raise ValueError("위원 목록: 번호가 겹침")
+    out = []
+    for j, xj in enumerate(xs):
+        lam = 1
+        for m, xm in enumerate(xs):
+            if m != j: lam = lam * xm * pow(xm - xj, -1, L) % L
+        out.append(lam)
+    return out
+
+def ceremony(eid, kg):
+    """키 생성 의식의 기록을 처음부터 확인한다. 서명·증명이 하나라도 틀리면 예외.
+
+    돌려주는 것: stage(keys / deals / confirms / complete / aborted), waiting(아직 올리지 않은 위원),
+    verdicts(불만마다 누구 잘못인지), 그리고 끝난 의식이면 h(선거 공개키), hs(위원별 검증 키), r2(기록 해시).
+    """
+    if not isinstance(eid, str) or not eid or "|" in eid: raise ValueError("선거 id 에 | 를 쓸 수 없음")
+    if not isinstance(kg, dict) or not {"mode", "t", "n", "ceremony", "keys", "deals", "confirms"} <= set(kg) <= {"mode", "t", "n", "ceremony", "keys", "deals", "confirms", "complaints"}:
+        raise ValueError("키 생성 기록의 형식")
+    t, n = kg["t"], kg["n"]
+    if kg["mode"] != "threshold" or type(t) is not int or type(n) is not int or not 1 <= t <= n <= MAX_TRUSTEES: raise ValueError("문턱 설정")
+    if not isinstance(kg["ceremony"], str) or not CEREMONY.match(kg["ceremony"]): raise ValueError("의식 이름")
+    for part in ("keys", "deals", "confirms"):
+        if not isinstance(kg[part], list) or len(kg[part]) != n: raise ValueError("키 생성 기록의 자리 수")
+    complaints = kg.get("complaints") or []
+    if not isinstance(complaints, list): raise ValueError("불만 기록의 형식")
+    kctx = f"gpyo/dkg|{eid}|{t}|{n}|{kg['ceremony']}"
+    missing = lambda part: [i for i, r in enumerate(kg[part]) if r is None]
+    res = {"t": t, "n": n, "stage": "keys", "waiting": missing("keys"), "verdicts": []}
+    # ① 통신 키
+    E = []
+    for i, r in enumerate(kg["keys"]):
+        if r is None: E.append(None); continue
+        if not isinstance(r, dict) or set(r) != {"e", "sig"} or not is64(r["e"]) or not is_proof(r["sig"]): raise ValueError(f"위원 {i}: 통신 키 기록의 형식")
+        e = point(r["e"])
+        if not verify_know("dkg-key", f"{kctx}|key|{i}", e, scalar(r["sig"]["c"]), scalar(r["sig"]["z"])): raise ValueError(f"위원 {i}: 통신 키 서명")
+        E.append(e)
+    if len({encode(e) for e in E if e is not None}) != sum(e is not None for e in E): raise ValueError("같은 통신 키가 두 자리에 있음")
+    if res["waiting"]:
+        if len(missing("deals")) != n or len(missing("confirms")) != n or complaints: raise ValueError("통신 키가 다 모이기 전에 올라온 기록이 있음")
+        return res
+    r1 = sha256s(f"{kctx}|keys|" + "|".join(f"{r['e']}:{r['sig']['c']}:{r['sig']['z']}" for r in kg["keys"]))
+    # ② 분배
+    C, lines = [], []
+    for i, r in enumerate(kg["deals"]):
+        if r is None: C.append(None); continue
+        if not isinstance(r, dict) or set(r) != {"commitments", "pok", "shares", "sig"} or not is_proof(r["pok"]) or not is_proof(r["sig"]): raise ValueError(f"위원 {i}: 분배 기록의 형식")
+        cm, sh = r["commitments"], r["shares"]
+        if not isinstance(cm, list) or len(cm) != t or not all(is64(x) for x in cm): raise ValueError(f"위원 {i}: 커밋 수")
+        if not isinstance(sh, list) or len(sh) != n: raise ValueError(f"위원 {i}: 몫의 수")
+        if not all(x is None if j == i else isinstance(x, str) and bool(HEX128.match(x)) for j, x in enumerate(sh)): raise ValueError(f"위원 {i}: 몫의 형식")
+        body = sha256s(",".join(cm) + f"|{r['pok']['c']}|{r['pok']['z']}|" + ",".join(x or "" for x in sh))
+        commits = [point(x) for x in cm]
+        if not verify_know("dkg-deal", f"{kctx}|{r1}|deal|{i}|{body}", E[i], scalar(r["sig"]["c"]), scalar(r["sig"]["z"])): raise ValueError(f"위원 {i}: 분배 서명")
+        if not verify_know("dkg-pok", f"{kctx}|{r1}|pok|{i}", commits[0], scalar(r["pok"]["c"]), scalar(r["pok"]["z"])): raise ValueError(f"위원 {i}: 상수항 증명")
+        C.append(commits); lines.append(f"{body}:{r['sig']['c']}:{r['sig']['z']}")
+    if missing("deals"):
+        if len(missing("confirms")) != n or complaints: raise ValueError("분배가 다 모이기 전에 올라온 기록이 있음")
+        res.update(stage="deals", waiting=missing("deals")); return res
+    r2 = sha256s(f"{kctx}|{r1}|deals|" + "|".join(lines))
+    # ③ 확인
+    for j, r in enumerate(kg["confirms"]):
+        if r is None: continue
+        if not isinstance(r, dict) or set(r) != {"sig"} or not is_proof(r["sig"]): raise ValueError(f"위원 {j}: 확인 기록의 형식")
+        if not verify_know("dkg-confirm", f"{kctx}|{r2}|confirm|{j}", E[j], scalar(r["sig"]["c"]), scalar(r["sig"]["z"])): raise ValueError(f"위원 {j}: 확인 서명")
+    # ③′ 불만: 공개된 공유 비밀로 문제의 몫을 풀어, 분배한 위원이 틀렸는지 불만이 거짓인지 가린다
+    seen = set()
+    for c in complaints:
+        if not isinstance(c, dict) or set(c) != {"by", "against", "k", "proof"} or not is64(c["k"]) or not is_proof(c["proof"]): raise ValueError("불만 기록의 형식")
+        by, ag = c["by"], c["against"]
+        if type(by) is not int or type(ag) is not int or not (0 <= by < n and 0 <= ag < n) or by == ag or (by, ag) in seen: raise ValueError("불만 기록의 위원 번호")
+        seen.add((by, ag))
+        k = point(c["k"])
+        if eq(k, ZERO) or not verify_eq("dkg-complaint", f"{kctx}|{r2}|complaint|{by}|{ag}".encode(), BASE, E[ag], E[by], k, scalar(c["proof"]["c"]), scalar(c["proof"]["z"]), BASE_T):
+            raise ValueError(f"위원 {by} 의 불만: 공유 비밀 증명")
+        s = open_share(k, f"{kctx}|{r1}|share|{ag}|{by}", kg["deals"][ag]["shares"][by])
+        good = s is not None and eq(mul_table(BASE_T, s), commit_eval(C[ag], by + 1))
+        res["verdicts"].append({"by": by, "against": ag, "atFault": by if good else ag})
+    if res["verdicts"]:
+        res.update(stage="aborted", waiting=[]); return res
+    res.update(stage="confirms" if missing("confirms") else "complete", waiting=missing("confirms"))
+    if res["stage"] == "complete":
+        F = []  # 합친 다항식의 커밋 F_k = ∏_i C_{i,k}
+        for k in range(t):
+            f = ZERO
+            for commits in C: f = add(f, commits[k])
+            F.append(f)
+        if eq(F[0], ZERO): raise ValueError("선거 공개키가 항등원")
+        res.update(h=F[0], hs=[commit_eval(F, j + 1) for j in range(n)], r2=r2)
+    return res
+
+def election_key(e):
+    """선거 공개키, 위원별 검증 키, 복호화에 필요한 위원 수, 키 꼬리표. 전원 방식이면 꼬리표는 빈 문자열이고 필요한 수는 n."""
+    eid = e["id"]
+    if "keygen" in e:
+        if "trustees" in e: raise ValueError("trustees 와 keygen 을 함께 쓸 수 없음")
+        st = ceremony(eid, e["keygen"])
+        if st["stage"] == "aborted": raise ValueError(f"키 생성 의식이 불만 제기로 중단됨: {st['verdicts']}")
+        if st["stage"] != "complete": raise ValueError(f"키 생성 의식이 끝나지 않음 ({st['stage']} 단계, 기다리는 위원 {st['waiting']})")
+        return st["h"], st["hs"], st["t"], f"|threshold|{st['t']}|{st['n']}|{st['r2']}"
     hs = []
-    for i, t in enumerate(e["trustees"]):
+    for i, t in enumerate(e.get("trustees") or []):
         h, c, z = point(t["h"]), scalar(t["pok"]["c"]), scalar(t["pok"]["z"])
         A = add(mul(BASE, z), negp(mul(h, c)))
         if eq(h, ZERO) or H("pok", f"gpyo/trustee|{eid}|{i}".encode(), [h, A]) != c: raise ValueError(f"위원 {i} 키 증명")
@@ -288,9 +419,19 @@ def verify(doc):
     if not hs: raise ValueError("개표 위원이 없음")
     hk = ZERO
     for h in hs: hk = add(hk, h)
+    return hk, hs, None, ""
+
+def verify(doc):
+    """검증에 성공하면 [문항][칸] 득표를 돌려주고, 하나라도 틀리면 예외를 던진다. 순위 선택 문항의 칸은 순위 조합이다."""
+    if doc.get("format") != "gpyo-board/v1": raise ValueError("형식")
+    e = doc["election"]; eid = e["id"]
+    rsa_n, rsa_e = int(e["issuerKey"]["n"], 16), int(e["issuerKey"]["e"], 16)
+    # 1. 개표 위원 키 (문턱 방식이면 키 생성 의식 전체). threshold 는 복호화에 필요한 위원 수이고 전원 방식이면 None
+    hk, hs, threshold, tag = election_key(e)
+    contests = [Contest(eid, k, c, tag) for k, c in enumerate(e["contests"])]
     hk_t = table(hk)
     # 2. 기록: 투표권 서명, revision, 표의 증명, 검증 코드, 체인
-    last, prev = {}, sha256(f"gpyo/chain|{eid}".encode())
+    last, prev = {}, sha256(f"gpyo/chain|{eid}{tag}".encode())
     for i, en in enumerate(doc["entries"]):
         tok = en["token"]
         if not HEX64.match(tok): raise ValueError(f"기록 {i}: 투표권 형식")
@@ -308,6 +449,17 @@ def verify(doc):
     # 3. 개표
     if not doc.get("tally"): raise ValueError("아직 개표되지 않음")
     if len(doc["tally"]["decryptions"]) != len(contests): raise ValueError("문항 수")
+    if threshold is None:
+        # 전원 방식: 위원 전원의 조각을 그대로 곱한다
+        if "trustees" in doc["tally"]: raise ValueError("위원 목록: 전원 방식의 개표에는 적지 않음")
+        who, weights = list(range(len(hs))), None
+    else:
+        # 문턱 방식: 적힌 위원이 서로 다르고(오름차순) t 명 이상이어야 한다. 조각은 Lagrange 계수로 합친다
+        who = doc["tally"].get("trustees")
+        if not isinstance(who, list) or not all(type(j) is int and 0 <= j < len(hs) for j in who) or any(a >= b for a, b in zip(who, who[1:])):
+            raise ValueError("위원 목록: 범위 안의 번호를 겹치지 않게 오름차순으로 적어야 함")
+        if len(who) < threshold: raise ValueError(f"위원 수 부족: {len(who)}명으로는 복호화할 수 없음 (문턱 {threshold})")
+        weights = lagrange_at_zero([j + 1 for j in who])
     dlog, acc = {}, ZERO  # g^m 의 인코딩 → m. 칸마다 다시 세지 않도록 한 번만 만든다
     for m in range(len(counted) + 1):
         dlog[encode(acc)] = m; acc = add(acc, BASE)
@@ -319,13 +471,13 @@ def verify(doc):
             a, b = ZERO, ZERO
             for cts in counted: a, b = add(a, cts[k][o][0]), add(b, cts[k][o][1])
             shares = doc["tally"]["decryptions"][k][o]
-            if len(shares) != len(hs): raise ValueError("조각 수")
+            if len(shares) != len(who): raise ValueError("조각 수")
             dsum = ZERO
-            for t, s in enumerate(shares):
+            for pos, (t, s) in enumerate(zip(who, shares)):
                 d = point(s["d"])
-                if not verify_eq("dec", f"gpyo/dec|{eid}|{k}|{o}|{t}".encode(), BASE, a, hs[t], d, scalar(s["proof"]["c"]), scalar(s["proof"]["z"]), BASE_T):
+                if not verify_eq("dec", f"gpyo/dec|{eid}|{k}|{o}|{t}{tag}".encode(), BASE, a, hs[t], d, scalar(s["proof"]["c"]), scalar(s["proof"]["z"]), BASE_T):
                     raise ValueError(f"문항 {k} 선택지 {o} 위원 {t}: 복호화 증명")
-                dsum = add(dsum, d)
+                dsum = add(dsum, d if weights is None else mul(d, weights[pos]))
             m = dlog.get(encode(add(b, negp(dsum))))
             if m is None: raise ValueError(f"문항 {k} 선택지 {o}: 합계가 표 수를 넘음")
             row.append(m)
@@ -334,8 +486,27 @@ def verify(doc):
     if counts != doc["tally"]["counts"]: raise ValueError(f"발표된 결과 {doc['tally']['counts']} ≠ 다시 계산한 결과 {counts}")
     return counts
 
+def describe_ceremony(doc):
+    """--ceremony: 의식이 어디까지 왔는지, 중단됐다면 누구 잘못인지 알린다. 끝난 의식이 아니면 종료 코드 1."""
+    st = ceremony(doc["id"], doc["keygen"])
+    print(f"키 생성 의식 '{doc['keygen']['ceremony']}': 위원 {st['n']}명 가운데 {st['t']}명이 모이면 복호화")
+    if st["stage"] == "complete":
+        print("  끝남. 선거 공개키:", encode(st["h"]).hex())
+        print("  기록 해시(R2):", st["r2"])
+        for j, h in enumerate(st["hs"]): print(f"  위원 {j} 검증 키:", encode(h).hex())
+        return 0
+    if st["stage"] == "aborted":
+        print("  중단됨 (이 기록으로는 선거를 열 수 없음)")
+        for v in st["verdicts"]:
+            why = "틀린 몫을 보냄" if v["atFault"] == v["against"] else "맞는 몫에 거짓 불만을 제기함"
+            print(f"  위원 {v['by']} → 위원 {v['against']} 불만: 위원 {v['atFault']} 의 잘못 ({why})")
+        return 1
+    print(f"  진행 중: {st['stage']} 단계, 기다리는 위원 {st['waiting']}")
+    return 1
+
 if __name__ == "__main__":
     try:
+        if sys.argv[1] == "--ceremony": sys.exit(describe_ceremony(json.load(open(sys.argv[2]))))
         doc = json.load(open(sys.argv[1]))
         r = verify(doc)
         ranked = ranked_results(doc["election"], r)
