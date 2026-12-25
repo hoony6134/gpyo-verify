@@ -1,0 +1,1787 @@
+{
+ "note": "시험용으로 공개된 비밀입니다. 실제 선거에 쓰지 마세요.",
+ "cases": [
+  {
+   "name": "끝난 의식: 3명 가운데 2명 (board-threshold.json 의 선거)",
+   "id": "vector-3",
+   "secrets": [
+    "c4f1844e42ba775037e9a00e0a2779e92d89d8065322a30bdd2f4503b949a449",
+    "63daaa3b74204da0b02e68cdf01add2f2475d336598def30a068707918bbde2d",
+    "bbd1507f407aabefbb8341f74329aa1951dec675eb24497034cb5592cd8c03ff"
+   ],
+   "keygen": {
+    "mode": "threshold",
+    "t": 2,
+    "n": 3,
+    "ceremony": "1",
+    "keys": [
+     {
+      "e": "562bf627956a9e5e27e4dfae2def6f62af2522517192d7e0f3e7e9d7927b3b66",
+      "sig": {
+       "c": "0ab01d14decd19d5758c6555b8fb6df9e5949ed2dc00ddb6302b616abf9ec6b9",
+       "z": "089b9ac58d3ca1c208ab4ca02b0959c42bdc984c5525e721fb110ee052f5e081"
+      }
+     },
+     {
+      "e": "6eca697d16f0dae2c1a39c08ef05e17874198da9ff78e01e39451b58ae356e03",
+      "sig": {
+       "c": "0c882c4ab18e2df9d9a775df53f1c1f76929ac37e5e60368bb9c6cbff5ed3fee",
+       "z": "0e827a40dd689d56cf148bf8fa3a87742b726932c7fc442be14e048325f3fc48"
+      }
+     },
+     {
+      "e": "c42852920c3960115a4faea961e214cd3a92623a5935e7456b6e254c32e9ea32",
+      "sig": {
+       "c": "0585ebdbcbda64ba8738e7da31cf9bf233077c09cc79f13674dfeb1bc86ba512",
+       "z": "099853ddb180b9955cd2fbd428c8af0195451701356265b5e10341a992d94768"
+      }
+     }
+    ],
+    "deals": [
+     {
+      "commitments": [
+       "00893c7c511071c337f831f28087cda482890847ff3ae6aa9be457dd03334a00",
+       "ee54eb5e4884a77880700b4f68075c0b6d0772ac4eae551c4f12fdf04739b66f"
+      ],
+      "pok": {
+       "c": "00f6bac99fd25e69ad8210b401e8671366c3f4dde36824b6855f76fd08a86ee8",
+       "z": "098930a4bb99d98da9f47e89ee1d146de6dca6431ac025f608fc6a45dccb991c"
+      },
+      "shares": [
+       null,
+       "a0953b008e2b8a568a7e9723848dae8853b816f6c7a235c9db005795dc205020e5b042f099cdda6bce77f0e94c89613db57eef108a659d0ee4fb773c8289d1e3",
+       "9e781627c4f472e3e26c6ff55f64a245ab8e74b8d59bed9804acc21e232a7d6cc5dfba8ba3bdb390f3b1b8de0ca23798fd9536a4310a89908738a82e4d77df4f"
+      ],
+      "sig": {
+       "c": "07b51f78637987ecf6f392b8fd2822b9fdbf4084e44f8dfa936918e93270ccd8",
+       "z": "039e08d98bcd9b79e90b322a4f28f23b3ed54b428eb0828eccf0800a8bfff381"
+      }
+     },
+     {
+      "commitments": [
+       "a274ec891869f0d1b08497fe10b739265fe6273df22717757a343b4ca6ca300a",
+       "34d83ab4fc740a06a7944bddde1585e9c82f8ee591fa4bd27ba9f2a982d9a631"
+      ],
+      "pok": {
+       "c": "06c3a8e90af746fdbbc9aac1ea243a1dbdce8f5edad595c63587b3987e67abaa",
+       "z": "0e72c634a527228ef5356dfd9e2655c22fa03ab20641a6fbc0b1d48059d416bf"
+      },
+      "shares": [
+       "3281fd18d60d1069bdf20bf4ce4ed1f9246f43dd36842f95ab3c5d18c18f1168d44b4c4ed2d3eab5d37009ce8710defe64ec2ae0683075fd033b09a215353a42",
+       null,
+       "ebbe440d9cb14170441c4334ea1f6fcb50d9ccbfc729436e5a3d9cd433a39e57df9d398ef140a6e9b06340e05218666dee615500e0f52a8cbcf71792442d8aea"
+      ],
+      "sig": {
+       "c": "078e059f8424c2343606e1e7966bbd62f39a68dece337c029d5b4d4afc95c10b",
+       "z": "093222dee3eb1bf437a3d9826222fd0b9f024ce1e9a08aa00f8dec9056892c5a"
+      }
+     },
+     {
+      "commitments": [
+       "3205dbe762966591e20020b2346130fd7b1beb47239173d896373be127213e24",
+       "1c51b574830ca57f3aae7bc6265b4275c7794ffce8f659e08a9f578edecdeb11"
+      ],
+      "pok": {
+       "c": "029613aabb79a8113ac19dea671b41486c663596fc51cb5899ef495752ff39d3",
+       "z": "019b42f78d68bb48c5558f28cb5483713d7d5acf4ea265ba96f63d8443e2f7ac"
+      },
+      "shares": [
+       "835bcb01befc8e2351e86efc2129faab1e71515891500c13423c464813753393f20b647b406737c9b09fce94fcd5b4719ef3467f133acc0c75f754b14349de6d",
+       "78894fac8b2c66cf19ed76341232b2d96636372e14c6b5a4aa69d8f81f93c34f8d6101664200a026563e3ff356364aa1a5a7daa265ce2745b54fbc486110c786",
+       null
+      ],
+      "sig": {
+       "c": "0b86fcd488f9aa9ea26dc2dc9c5ccd5168e517f597ac8e8a03ba076072957b8d",
+       "z": "06cdaad8c8e1d9d8c0503f71903752be2b9683d5c4d01ff7717de915753d410d"
+      }
+     }
+    ],
+    "confirms": [
+     {
+      "sig": {
+       "c": "00661e9d236ad41a72f3e360f43dc34e1717384ab32b527198ba890ba1acc82c",
+       "z": "052b63bd637bd205b85347731b4d9e7f1e29ed9807ffa73caaeae619ab09c570"
+      }
+     },
+     {
+      "sig": {
+       "c": "0676a3ddaa5edced66bc66feb69b1a7f809aa8c5356c9b40a49b3fbf08c3e2fa",
+       "z": "09913fb08eb4b723b24525178cad256cde43a3db30de59120c195f7400bd3b13"
+      }
+     },
+     {
+      "sig": {
+       "c": "058c3f233bf729835dc187065cb9230fbcf285d30a241373cb7b21467e638b3d",
+       "z": "0929475a927eae07ce538f83408695a3498875528b2603c205c6b12c723e9767"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "stage": "complete",
+    "waiting": [],
+    "verdicts": [],
+    "h": "7a8ac1602922c35e9a0e4a781df066745db9d57b49915ecb630e114f5a11f902",
+    "hs": [
+     "ba3341b5ee8dc50ec4304fb083698f2ed0cc0458703ef4a71db6a5459f2cb567",
+     "1028f76ebcae0caa712451d20f0fb8d440eea2f4ff69a58d4c141daa9bc5494e",
+     "fc79c69f844e8a85818afac19f1260569f6d4d0525c6f9faca177079f8523300"
+    ],
+    "r2": "7a0c6c26eb444fd02554104ac2b7b6905cbd566f3510c234385de2cafe9bbef7",
+    "x": [
+     "09ef82d0ab6951428c237681d56093188c41e9d1cf9a2ba0044ce7aec1553203",
+     "069a4a52a9bdb0f77cafb5b3a0fe047ca010266ce64c1635168d4b85200238e6",
+     "034511d4a81210ac6d3bf4e56c9b75e0b3de6307fcfe00ca28cdaf5b7eaf3fc9"
+    ]
+   }
+  },
+  {
+   "name": "끝난 의식: 5명 가운데 3명",
+   "id": "vector-dkg-3-of-5",
+   "secrets": [
+    "d1f769077b5339beee4d2c278b9237feb52787bf591262b07f4a23437aea122c",
+    "9f13aa8006058c969cbc633dfa7a558495fb810db052a1dcf20a7a10c47dc5bc",
+    "b68d8accd946592ef05f8f19a96fad40c8c076f01d829a29650406e96ed5f5d2",
+    "3a8d3690efe50790054352d1fe1dd2ac4876aa231aeb1b540c1fea941453507c",
+    "504a2e3c6c8bb312ab6bb80564ce79cba39b09c22600fb15a771cd1c22ae17a9"
+   ],
+   "keygen": {
+    "mode": "threshold",
+    "t": 3,
+    "n": 5,
+    "ceremony": "attempt-2",
+    "keys": [
+     {
+      "e": "009c3fd994a34e59d91d2245396da6fb51eec9c18846b93400a5f71b54637661",
+      "sig": {
+       "c": "0c31415560acc821365f4752af271813b8265be0f18ed6b12a3551debb794038",
+       "z": "0d5e08f1e911fb023dbd62e7846065ae79be6b8582305eaa33729cd6667511a6"
+      }
+     },
+     {
+      "e": "2ec5d4bd3e4ce2c7e21fc18e0fc96d6211cf588061f7df8ebde2e5f231ad7912",
+      "sig": {
+       "c": "0207616a529868171ab37f3993dbdd4f0b16765baacd46e595bdd49e843c4832",
+       "z": "097688399418915bb74f948b92e1e674b7bd8de83a796aafab6fc3bd601aacf7"
+      }
+     },
+     {
+      "e": "c4581e41f18cc68beb80736c064207df2c088df7b3069f5ad57f25c44120a021",
+      "sig": {
+       "c": "0345ec2578a089896e2f62d2b33d5df67103847a936fc389e5080d0cd79e847d",
+       "z": "09299214b6ccd3fea7b1c12c54724d296ffef8edd4bb90f85b397d9349fcece1"
+      }
+     },
+     {
+      "e": "eed7b42688befc455696c8f278b08582c6f71f85ea9b54c2166831bb4ec0773e",
+      "sig": {
+       "c": "0526125c9b8d1aa677a08430a415f39f24ff0890957296a395fdb693f4d7285f",
+       "z": "0eb38757a7a70e32c6cc0f717f898ae7180bf3b166eb875386688bb105bdd831"
+      }
+     },
+     {
+      "e": "c2bea688b5d4c202c44ff63d41f0032d2bb8bb93dafd4e07447d5e8fd398a051",
+      "sig": {
+       "c": "05f667eb6f81c556fcbff5ad266fba41084b291b0f9413e557b850f7bace995c",
+       "z": "0620d6435b4fa71c1e3dc98df5e8e5af2e30e87d7889831f6c44f15784435832"
+      }
+     }
+    ],
+    "deals": [
+     {
+      "commitments": [
+       "7e31a3d4691ecc5808bda159eed267890fddfecf4371fd3574091df8ac631059",
+       "2a0ac1e33c6dabe9282de7a35648c20b994bfc3df58da303019f3ea0d2dff67b",
+       "ce546c6fb23e4c8fe024bf728af71e49d17deedfd6de986a1e618ad203b23203"
+      ],
+      "pok": {
+       "c": "0a9da92fc3014dc00deced8309091b5f2f4c94dff192e46903a7f26fcfbaa505",
+       "z": "01ea7290283c6b8da619aa1f3ae1771e19da7117b45f41b6c5e668e3fe87d106"
+      },
+      "shares": [
+       null,
+       "c8512338155d567cb32fb648c9df5a2c9b44f4ec6c85338e9c60453183dc56ec3ac043a2a642b2ed5e393a68ae9521d397c6864712e10b75a455ba245297e726",
+       "d4a18b4f15d9ca9119149e9cd3ad6caea49629e99e0b0d0d561e8472c88400e63b926a67fa1875c4f04e6ad02798d670484242099587323cb2ce4bc7b0ed5069",
+       "4b3c1fdf3867a59b2a909a1a16e4fa51cef692ec4e6e5d0dec84c1413b9e4a1e925804f7ed789cbd19c1ee93e0753cae1db0500bc5f32d57b5a68aae412250cc",
+       "f9deae271d0195ec7fa37efbd83efd83ca20549abd226a8a7bb87a186bea0dd6779d72bb2b682b338184d0a5c2ec9d0828bf398f6c4ae4b575c15b9030961be3"
+      ],
+      "sig": {
+       "c": "07032b51a3ccfc60bb3af2dd43ed2eebc44ce0bc9573739a16f81349d18fa905",
+       "z": "03d3a3f960a206ae49509b538d7749e8ce94041f9458fedb0ac7a9a32307a3c1"
+      }
+     },
+     {
+      "commitments": [
+       "a677684ca56ae56a6097996da58b502b57c3773f52867c2dab0ed9a3f3bf9847",
+       "4eac7ccb3ce4f439059d031ec29c060d91657acaf63de788f4a917c7d1b21225",
+       "3048416040db9cf9446d45f11bcc1c0709fb2baab03e01a865f3d2825b668c4f"
+      ],
+      "pok": {
+       "c": "08817dd3cbac5a350078bc6fb2c960fb6db21acb57fbb6eff9db93750b4e6834",
+       "z": "093525c6c05d9b3186bb87575b3241cf54b669f1012377785a01a8cf533ae1b9"
+      },
+      "shares": [
+       "597d7ed19657b69358d20ae7323d3126a88d5b38491149750b2dd347b4dfcb34a0fe1ee03a5848197c9d6c4c7f15f3aa7ef8aaedd7b2e4fd7decb2d4b42276cf",
+       null,
+       "a63c83c38737e057e279dc76fdc84923b789d47ff1e1e592198aa1d117830e8c8dbc294e464268681b8a9b98159641dd581c1f4de107ad2657cd7d5f52b10ee1",
+       "50577c7f587b54977784702db98dd004d7824ac79da641ab6cdf99573c833fce506018d3bfe4166ec98caa1625cdb705065b0e3537545342d19b54b456bc59dc",
+       "70877c3c1e5d66bd97753df194200c208ac768fd3f09d99fa725234ecb7e3d3e88826ccf09af69b65bb0fd5de2d2260a5349517d2c0d585876fb4b7f9e0462da"
+      ],
+      "sig": {
+       "c": "0b3451e9242569d7dfff1c42430eea70e82874355054e2f55b00807f377b6887",
+       "z": "0cc3edc0c071a86a48b4e6de23df9d710f4f9ac10964e82a8595ca2fda4b697d"
+      }
+     },
+     {
+      "commitments": [
+       "2a54fcb5ad640ca8735a3fb270466bf7e61a5d9a9acf7f970fd22952292ac562",
+       "b80c07d6d3be859095fd5dd7f4a7e01f0f4e34d922dd939799f964cf02a2b719",
+       "18e59ed1750d443f0460dc54249ffa68ce22475e69a5de5496bd45e39103af04"
+      ],
+      "pok": {
+       "c": "005014fa7680833960124455140c6290148648724b58ef7850d7deb81c1ac370",
+       "z": "0cacc4db7aac41eef6152d71b64d28df83eb4f5968bff5441483c8061c90fa3d"
+      },
+      "shares": [
+       "b9d9457e8af7e8526a398de0e3c9831c4f7bbed8549a94f08f3e86bdce6301dec684fc2426b31f559a0495d6705f93d3a8b2fd1926efcd2b0b2272282a6bb4fb",
+       "fd9a5216baae07ec14795612d81963ceca6dae3da8e59951c4e928dc2373201ff3004b126ed968abecd100639b6b782120f479db2d5071bd032db7f65d1852ac",
+       null,
+       "b93410fb0e915bc894265cd19294b9e290965c320a98d2afec04b120c53be92bd74219a7d318129210ec6092e1da6e9cb3ca8c266f1b2df29a336cb55a11bf21",
+       "d2fa57a07027de637ed1348b69e6106ec930840c7f8b25b994e33063c8ff1a195672bec87585a9b5c8b39a08ab08a797cfecadffd91023bf88c141a0737ae344"
+      ],
+      "sig": {
+       "c": "0db4438017bc2aea5a17151c5707cd93f6e07ca27491c7067cc6bb7e1bd4297a",
+       "z": "047063a856dcc6f763bbf0ee0479b5adc697647921c239c5cc154832ae4284a2"
+      }
+     },
+     {
+      "commitments": [
+       "e8add00951f2143310221cb979703788d5229c13d468d192e8dff1d2b1bccb0a",
+       "3e56825c565cf6a4e2e3f8e64c1cd6da11d2f0735d3b16c0c19c310089c43d67",
+       "ce9efc34153bc76bb1076769ae2b024aa02e77282c59ed65d879f605f6360048"
+      ],
+      "pok": {
+       "c": "098c2defe9906979ee4339e30fc14d8dc58b1cc0e0533efaf0f2f61de8431dd8",
+       "z": "03e1052b0df413457bba85897b11c707cc5ce28ae79125f391b099df8d14fd9b"
+      },
+      "shares": [
+       "a51d8c75facbd4d6261c953b402d5b41c6890982df402e2647c58c1bda6cb6d7bfd32bad458e0c5e19225ec9e4a43d460c990e8fe2931f764a0f6b4588b7e631",
+       "1280cd010ab48f00a778f8634bdd2cee7389aade2e0a031774e2a48964c3013f5f138f61bf38e3acaea15b638daace9a4ca52834e290ce525bd1a9b82720da9d",
+       "f79d625bc275a1364f8509a63b346aec4e3c83e11cbd3bff4fe5c4efec5ee539a7017cba636e8085b4a482029149cdbac0cb83a8964960fbd409630b3c1bf4fc",
+       null,
+       "19839931b26172ddcc45627675ab5658f22a7903dd620d6d8b284ed111cbce14fbcf0144b255dbba1197ccbea41382a97c911422b3f2827a2340777896193dbe"
+      ],
+      "sig": {
+       "c": "0c6e317df470870626a7b38d656ef5abbc8c130687d8fb41c88534cd303f2033",
+       "z": "0e0f5f4392d98de130637f0a96c37cb6557ca25fad61b9855c90e6d05022fd12"
+      }
+     },
+     {
+      "commitments": [
+       "fa1ba588e3ebd7758036aa8ffa1e609a01003a81241a35c1d338add610b1d747",
+       "1c9b07e4c427ff1d37a35d70df7ebc346ba8b57fda0cd386a504fd7f943bdb48",
+       "3239a8e7aaa3dc1107b4b5c136420237944b1d487fe013b9f2fa337c847c745e"
+      ],
+      "pok": {
+       "c": "0ce08377b11b74c31c8b8237bfd3f362f8d2fd11d19130e79139a8ecdba94e6f",
+       "z": "02b813c91dad476f799a044a833cadc293e3f776268bb9d5a19e0c7d28d1143d"
+      },
+      "shares": [
+       "ce56d0e2a3face41c696acc7056d2fe053d891608a3b8093207288f5bc0e8f42c36181e88c3d64e09e202eb671c2ad29e03d832f45b9180559ddece0bddc21ef",
+       "4316b9ea5b26376c201cac8ffb85435045873248c977abaf9a03af69cb26cfa92b87aea99d9e96f2e3188e2e2644da1002517dbc7f9901f57c936411206224a3",
+       "a821fb49ed89236ba85904f659096c56f2fb184c8b45336abbedaf8c6f350ba8d44a4a7baacb8dfa7b8919ba7a1b9b2ba9b8e0ebecaada37ca79ee530a8b7b6e",
+       "a2f0f39e2cf04d761322801e5a025593bcd2dcea801a580ed70e83fb07567dff12813a45bbaaab9402a9c60c7d229a0f6197dcc028dad596c92882239c6f5253",
+       null
+      ],
+      "sig": {
+       "c": "0ce1654fc6ddd0dba5f02212b1030c93be10b884f8c53f833e27f69fa29a9292",
+       "z": "0195579944997c6208875db71a1bd060a6c32a8a6e7bce2d74a0452384cc6b6c"
+      }
+     }
+    ],
+    "confirms": [
+     {
+      "sig": {
+       "c": "00f85fdfb78bad83db40531e648898fc69f1a8608806861f617503f49c3c40b2",
+       "z": "0117efda258a1209d608648e228c32282ede31b0706ec4754fb5aa331b2998a7"
+      }
+     },
+     {
+      "sig": {
+       "c": "057fd5897c4798e4d8ebd3902dfbbf4f3484fd034ae615ebc75d354368abaa43",
+       "z": "070b9304559ed44e52c484a9f16c324c030f13d57d6379b5a1820d692162d2c4"
+      }
+     },
+     {
+      "sig": {
+       "c": "0277cc5613eaf901fb26228c073eb2b5af9a0921e86d8fd0a1363cb1934fe147",
+       "z": "0abb53212c516d5407591aa76cabb1b701332f01d066035b745bbccd3ceaa208"
+      }
+     },
+     {
+      "sig": {
+       "c": "08d099941e409e3e6ab5471da56964cb6a60d6af41a4284c1051f7c94eff911a",
+       "z": "0f131363b771705bc27797a618d69e2e16161d71ffd859f0b95482b09129d2f9"
+      }
+     },
+     {
+      "sig": {
+       "c": "06a2e420060c54fb74816c11e8d8abd13672a65e89e9366db9bdf51d3e9fb670",
+       "z": "0c84b18bf3b92dea7320fef85570ab2201a3f27e23fbcf10168af79055c7f054"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "stage": "complete",
+    "waiting": [],
+    "verdicts": [],
+    "h": "c06b85ad4cc0a50df69bf367a7770a0c1c6643f419e62114153bcff086477915",
+    "hs": [
+     "c2fd22d835aedddaea07ad51b99eaa81be12d1b35434702a3ce25eeda0cb4464",
+     "625848d79eb82a9d11231997d202d7d8c2bba3a9c427ff4e7a81656494dc145f",
+     "8003a9c98d4f0c1a75cfec547b61e881d4f44c8be8d9b79025e2ec5ced5cc136",
+     "be1ba32deef8a9e25bd466804600f04053b3984e7ebe77ef0f26894690761f73",
+     "4ab6e314e760050b49a8c5af79716a1aa99964ab6b28b5daef716054979fe049"
+    ],
+    "r2": "2e99e3694c2352af2ff28bc271acfd31ed8e77fcd23429bdd0390f8fa3c7ef07",
+    "x": [
+     "037b9723d1bbd7908b260af1ab26b4f7184d9eba029d5cee499a8f7c83beb963",
+     "0cf5f8c08d74fd2a4bd21958533713444e743f69ca502503121a18f97df3cf3a",
+     "0664bea7231ef35797352f729034ee31c8edf50bfe284764cef7431031bbf1f6",
+     "0fc7e8d792b9ba186d4f4d40622045bfb178b35de414fdc03056d3f55902c971",
+     "091f7751dc45516cce2072c1c8f919edde5686a236270e688614057439dcadd1"
+    ]
+   }
+  },
+  {
+   "name": "끝난 의식: 3명 가운데 3명",
+   "id": "vector-dkg-3-of-3",
+   "secrets": [
+    "7672141ca3e7682e53084e0ddab1716b51b4d680eab43d4a192d872c6d3696be",
+    "e2db1dc469d6fd175ec1000cd362aed3654bc8400b7fc77b5a6ea2582e472036",
+    "f171ce6d5af56f9c0374d582dc22b32e737b180c919c42a7d5de2ef346969161"
+   ],
+   "keygen": {
+    "mode": "threshold",
+    "t": 3,
+    "n": 3,
+    "ceremony": "attempt-2",
+    "keys": [
+     {
+      "e": "a4d57c4cab30038e4f0f8213631e9d64de5b9d2ac715b686a88ef8d96897a93e",
+      "sig": {
+       "c": "02172ed73d27d5559236cfed44ebc892baeb510ae0f7f828b629920703d1c835",
+       "z": "0a282fd8077eb48ffa398e26e40849fa3f67aa57d6b74c807215420a9d178551"
+      }
+     },
+     {
+      "e": "ccc2969c8f4986109cf6c6a563b809142703a3a6b3b8195e7a6f3f3fad8da05f",
+      "sig": {
+       "c": "065127884f67129bc454a4a321c5caeec9eeb9a1531070e9913bc1b98c2fe7b2",
+       "z": "0e4f5c929288954a92dfa304e9208557c3a328cf5161fdbf8af9c9566cb5e197"
+      }
+     },
+     {
+      "e": "9cf4ffd6482910855bf6a3334c07c18421fc33a1ca4f6e17a6239646d0840e19",
+      "sig": {
+       "c": "0d6191c06a38d8861f90eba32798c83e4b1a48e892d4add43b60ddbef60e31bd",
+       "z": "00bff321875c7b351f1ea7a1e194393197c7d6cb9a9d91919c645973aadd5a50"
+      }
+     }
+    ],
+    "deals": [
+     {
+      "commitments": [
+       "9401546050e9dddd525c44e7591da6234b88ba58c67dac88bed7be107298e36a",
+       "521416677532e9f4822ba07d09bcbee09d489fa551623f6354de792ae3c33944",
+       "c2ac94dc5bf55b97456b06f88d748092ddefabca05ffef65a19ceef0efcd2b7c"
+      ],
+      "pok": {
+       "c": "04b683fa9137c26f369ee7752d537f7fa51efa8e7cae0134c1e33ada58b3761e",
+       "z": "0ce8a470260d2d37a1c44848372fbc168c03415b39e18b197f6585ceab529cc1"
+      },
+      "shares": [
+       null,
+       "071920af15e570476643a824d82d4888771711442933fb23b42ac739edc10b62a5ef8695f731452172957e737fe93968206cfb25401afc56fb4c32bb328278e1",
+       "d3adb99cfdb28497fcdd07fe627b36ce58bae45cafedc3eeaf579f5a718524fa09b7d31c726a4005dd775b2b684bb6dedd7d091b09c7416a5adbc6432035b807"
+      ],
+      "sig": {
+       "c": "0c1dc06f6ce2c7e51c45927647476903829319979ee2537d3b763ccc1a0c9d67",
+       "z": "00b1162d6906b80931c5f2ba5c3581af8fda9bd873d948bb9245246b13674209"
+      }
+     },
+     {
+      "commitments": [
+       "8693f2a2d32c3c600c96e694e3c37e7e32e62306b5cc999fb95cd3e747404351",
+       "60cdeeba709d9458a7e673ca6cbc533dceac464a09bb11c28b70d9b435a9c208",
+       "722eab13553fe03aed9afad964d36ceeed1a22f742c3eeb85fe27cd5e666c770"
+      ],
+      "pok": {
+       "c": "0d001c02242f88633cebc1594574e005cbace3ea158e0c832804d63320fbb997",
+       "z": "00e3fea129caaed2ebde07cfb3d78d514ab85687711632529dc7d8d5ed61f55f"
+      },
+      "shares": [
+       "ba0286e00a9477a81818db9fa4fe5c93dc9c53bbe39060ea403533f1a1713073a64474446b77f13867f07a0ba4e9e10e5bb0c3384b5efec3e8087b3d9fa71586",
+       null,
+       "960f4f2915dd203d415821fb20092d683e68be7c88453e6ea22e3a06a575d79d65267c1ced8f164a74783434d97cffa4bcf9071dec7c7dbda68df0ed20447993"
+      ],
+      "sig": {
+       "c": "0e62e50f0793a105655e71c5b79d2fb7b0377e4f7e2e85b4d1a2d76b94711005",
+       "z": "08129a3cddc0238e02f2402d0e32bb4c025ebd3f763e49c55133b33fe1282be4"
+      }
+     },
+     {
+      "commitments": [
+       "fe70c8fea1eb46901157165e05e2edfec457a3d9f084d417adaa8dd20b8b4023",
+       "9ceba35a721b989c698fa3abda7b2a4f7fed6b4eb8fa4c76e0993c169771bf18",
+       "645ce6773d61db0c148b76da94471913de9085704e3ea91db72590bb0a63d76f"
+      ],
+      "pok": {
+       "c": "08ccf0d4bbfc2c1c46fcdf8ce9a73d2c0efa30bbb1e06c9c224aa9c074732cbe",
+       "z": "054aec9287d274ad3525c67da4538dd47123f13094ad6808631c54600fd2840e"
+      },
+      "shares": [
+       "413d9615e91de984d71970196575006aad6b5fe9a6fb6d2bf6ee2c7f96c567beb801a1b76f169f87979abb524037f7675a6cb1dc3fdde83887aecbc2dcadab0d",
+       "9e897f992866139fdbb72ace6328606134469350e898ad94896eb0e66bf5d49d594b5dcdadbee5f7c2ca6922476b977d731884701f58bce749eea6baaf40c2f2",
+       null
+      ],
+      "sig": {
+       "c": "0e304027e3b9fe685cbd89c0df0f4e60382ac442cf9e1e80d6ae981be1474cc1",
+       "z": "0829e0cf4995115fbcab8f703776fbb7fe76fc7e9f227d6ec794f20628b48ac3"
+      }
+     }
+    ],
+    "confirms": [
+     {
+      "sig": {
+       "c": "020de723bf27da5ec16f38c6def3847b62a5bd9c7d37d33479a563f10730c525",
+       "z": "0319623666d166337668d73e1ce2707a89926a3734d22c846bcddef80e84b256"
+      }
+     },
+     {
+      "sig": {
+       "c": "006a8d17e87796689818c1894a82c81653c55173a502477e3d150b21bbe6b08b",
+       "z": "0a50dcd6ae133ae6a10602b0522eeb7ff50de68917b483383afc5fd65e8cd492"
+      }
+     },
+     {
+      "sig": {
+       "c": "0f9a83a2de2846fde48aa0ce99598c94645ef6dd14e4926c0b3b1a2a78b40bf4",
+       "z": "02fdc9f2b4323f884c478bd1336b471e8bbd4c89f524432e4104a438ff529947"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "stage": "complete",
+    "waiting": [],
+    "verdicts": [],
+    "h": "7a7ce6893376b72633599d58a8283705f2f17fc60db1034ad410f5c5d3f25a58",
+    "hs": [
+     "aac7acb8161fc28f813a46e73b5b969cef0380ebe98f05f437b362e68ea27143",
+     "56a76e08be6957fe85a4b322c93c29b7a5499d199fb3b54127dc5f40ad616e2f",
+     "e0237408184f6779620a205dc24723241ca6156db4f40fb8981f0c9bda09fc0e"
+    ],
+    "r2": "94e6a2b56fc293765a2fc892460b3ae16a9296a75e845c9207c77d5041c736a6",
+    "x": [
+     "0f14f67bf0f5c1d33a86926d86c308a972061462e34901bf4186de509a5de6ce",
+     "0e4965a2458e312bd83cffc2df7a77397c23559f17190359c31a08b33dcdfe6c",
+     "0ebbbd8e15d0fc8040a19f7d242f583798d2ae731115b4ffe6fb0b97f87740c7"
+    ]
+   }
+  },
+  {
+   "name": "끝난 의식: 1명 가운데 1명",
+   "id": "vector-dkg-1-of-1",
+   "secrets": [
+    "86a02471afb14bf394d58a7f267957ca823f3b29df79290f01833674b6d408b0"
+   ],
+   "keygen": {
+    "mode": "threshold",
+    "t": 1,
+    "n": 1,
+    "ceremony": "attempt-2",
+    "keys": [
+     {
+      "e": "fc7f4a142949a435bed13b3ca5ca5bd034d658d60698b0733eb34b2ed29fe32b",
+      "sig": {
+       "c": "0e8698641663024e97cb67d3d89866bc65885db85016f2515653489807d44b7a",
+       "z": "055f60741131cba5cce93754d637a2b7ebfa262d4a2b56f9aab07b790f00279a"
+      }
+     }
+    ],
+    "deals": [
+     {
+      "commitments": [
+       "286e8e908f7b7936943dc98c66a81d9633701ce5d662bc09b1b1bf998da13440"
+      ],
+      "pok": {
+       "c": "05bf599f673c6eb1008b194d42de32f82b566bd2f300900547dee3475949b970",
+       "z": "08414e714f9ba175ae9f53094be3ad4a6db71f09c39a47af3ba1cc7adb5b7e77"
+      },
+      "shares": [
+       null
+      ],
+      "sig": {
+       "c": "056baa078af8bf92ec8ed874b1d1fa026e9f223762ef9db43bf2f4f64aa81a3d",
+       "z": "0acc4e519b853da7fb940f4e1f265d50fe480517313f0fee5597ab13263a89a9"
+      }
+     }
+    ],
+    "confirms": [
+     {
+      "sig": {
+       "c": "0121190ab09dee44788fef636628b43f14010645c6dc7af3b0e08d87b654bda0",
+       "z": "0f6f80be148bc19bd85b3f5579f93151cc203b1851091a80c52f22c99cf26763"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "stage": "complete",
+    "waiting": [],
+    "verdicts": [],
+    "h": "286e8e908f7b7936943dc98c66a81d9633701ce5d662bc09b1b1bf998da13440",
+    "hs": [
+     "286e8e908f7b7936943dc98c66a81d9633701ce5d662bc09b1b1bf998da13440"
+    ],
+    "r2": "9748855efff8c617081de66c3cde30af9df7690b453a4fc5e8978456e58a137a",
+    "x": [
+     "05f4bde8aa6fb4135e8a995af5e8a97494a9e2ef92d37ded4b08e3108feaa00e"
+    ]
+   }
+  },
+  {
+   "name": "끝난 의식: 3명 가운데 1명",
+   "id": "vector-dkg-1-of-3",
+   "secrets": [
+    "914d778e1f2c3dd383825d57850fca202bd462ceeaf1a642e8cfd47638ff59a7",
+    "0d737db34f84c9c4d31228fca5a8f3451cc6b25a1ad9312c903ac5c6e9f57e83",
+    "c040b32d191c1d3cc838af4c2764802ed7061ceb6b364ee4d7432dde02f2eb25"
+   ],
+   "keygen": {
+    "mode": "threshold",
+    "t": 1,
+    "n": 3,
+    "ceremony": "attempt-2",
+    "keys": [
+     {
+      "e": "6ef5259762a5e8e726827fceee28e0a0ebba2f3dd6e295519bc915034a87447a",
+      "sig": {
+       "c": "09520721f33a1a0022018558b80aa7224b6ed841b504f3f61152fccaff9e1efd",
+       "z": "0eadc17c1bca8ca997c99867c55359e3321eb72303374bc2ba529da2336e6613"
+      }
+     },
+     {
+      "e": "14a1616b40791217174b4d90b2a895ba95693eef5f172fe06e15146360bbc803",
+      "sig": {
+       "c": "0af37b60202004c5264da571a0117192988af7099f30a49a462bf16896685802",
+       "z": "0b26e824ba801956cda439efca48b5dbec106703098b9b24a111d12111281942"
+      }
+     },
+     {
+      "e": "589963ff913579133f99b64aab1fb30191a78ef8a5a2dd06245b9d918e3bdc6e",
+      "sig": {
+       "c": "0a16cec449aa82190038b3e9293c990c50730cffb3bb649d2dc3c78423b91910",
+       "z": "0f58925c4e1b6cf9edba56b0d05b3257f8e6df29f5a6944c2562002e23a8f771"
+      }
+     }
+    ],
+    "deals": [
+     {
+      "commitments": [
+       "3c3dfebc2a628aaa51bb7dfad0f84c20aaf0377172b7996a359b52eb1b33b15e"
+      ],
+      "pok": {
+       "c": "0be674996ab2d4b441beceb6bec7449519d7d2f834000a505b8980a19964ab01",
+       "z": "0c282901b18c4426afc4c345ad495ae8085b15a9758d9a4e53f577054643725e"
+      },
+      "shares": [
+       null,
+       "1220cbf8c836ba3ebdbe68a5359617a606e875c2c2e1b6a0ed0e3bbe4a0bcf4389962023067b8f5c1f4604d2c96eb8f65c505341641c559d7745c7f92b89b54e",
+       "1dfad9c15f932d2b623893c0ed5128ad94ef31e89bca9d83c79e4da4034b6c3ee29946da20ca5526295dd5ef1365604b65e244bce17e518a6c04c59c1888d135"
+      ],
+      "sig": {
+       "c": "09e69af92013754c147220cbc70343d59bfec1550e9f4d87721573eb15318bf4",
+       "z": "024fb8bf5a0cdc289565fae3cff11b7fe0092cf8cddf4532f7cf3389cd877c6a"
+      }
+     },
+     {
+      "commitments": [
+       "305b52f8b7c0a1996058bbdeb7163053575e2c4ca8faa9d33b308f1f8bb1d75f"
+      ],
+      "pok": {
+       "c": "0f8292744b8e73787fb014af1f2c39ca1a9f3661996bb7e9a84ffc854012dffd",
+       "z": "0b000feb93ab41b94298074dd4c64cde5e38dc1f8ce34858ec6d69e154229b15"
+      },
+      "shares": [
+       "4b0a156831a00058627e498eec3b28e1cb525cae31f4699efb0e18c628d25ec6d481080b59e09b25ab09e0eec525440f433c17db85e81ad80ca5ff482c978322",
+       null,
+       "3676e183a63b0cd72b6f8e204ac91fd2222a1745746798c4cde90e0cfa7ba91e3dc82206c8d88855e5b7e8ee7a1364986ab99a18719e330cb0180421a087619f"
+      ],
+      "sig": {
+       "c": "094daec8eb2dd854e0d467764338e24f45f7bd6ba43c96e1b6fc14d5ab18808a",
+       "z": "05a5c4d31228fc9dcd654871076981982e8c4d012a30c6f51674705147e68ed7"
+      }
+     },
+     {
+      "commitments": [
+       "8c76d6e81233750fb6bad1d5b63b6374fc004523eb83f98f0575768f2b03440c"
+      ],
+      "pok": {
+       "c": "0e84a6d8acc55cb4805bb498c2fd35730a062108a989cca9758ce6465f0b2b22",
+       "z": "006a74f04686248837f8f65e8574233f0afbae16b015d478c3e75b2375b671c0"
+      },
+      "shares": [
+       "4c57953bbc8e876e8a0de22f5b46b4d8104824f21c97b6b49985cc653a444d917de45cd5615eb00f8e04fea5d560ab08842e7ce94c7c00d7b4d2c7feb2591d1c",
+       "64e6a4f55a9ae01f22cf202296f40c41d9a7aefc9d7e1bb506a1ba9fe3907d8baff88301382386b1445747a950d0fa896d2ebbd357ae6d7cf745e6eb74e1279b",
+       null
+      ],
+      "sig": {
+       "c": "0d9abcf40169f2acde0091ae008c18adb592e7b85734bb45bc3eb1d2bff91fc0",
+       "z": "09611a15036b98e4e78ab3c1c61487dda9235faf31e72a9447a54589fbe48fd0"
+      }
+     }
+    ],
+    "confirms": [
+     {
+      "sig": {
+       "c": "00f3c53be26a018234059026d63e37c61323c8cd1f7b9adcb0e0e9ce2308a0b0",
+       "z": "063b93628f78685b48ca276035b4f6ac5c08ba5701338f1eb886f4e9d67e634f"
+      }
+     },
+     {
+      "sig": {
+       "c": "09bcedb48901f40e184b1cc42622c0a376d8fe43c0d779e4ae46fb2e0f855b3c",
+       "z": "045044e3dff2c4ed079a11fa24d538b742061c9779547d42a905b5e45b7561ef"
+      }
+     },
+     {
+      "sig": {
+       "c": "099f210fbe24ca6e34921b20b3b8305f661a04918a559f6ee7d66692e235f72e",
+       "z": "0666b25e9a34053e4a972d6213cf2fc0f5ff22139772896401b6d8e177d8b357"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "stage": "complete",
+    "waiting": [],
+    "verdicts": [],
+    "h": "9ce95a0d2694c8b032523e0ff70f82bc5eed6856e48b3a75ad900e4a2c9e5c50",
+    "hs": [
+     "9ce95a0d2694c8b032523e0ff70f82bc5eed6856e48b3a75ad900e4a2c9e5c50",
+     "9ce95a0d2694c8b032523e0ff70f82bc5eed6856e48b3a75ad900e4a2c9e5c50",
+     "9ce95a0d2694c8b032523e0ff70f82bc5eed6856e48b3a75ad900e4a2c9e5c50"
+    ],
+    "r2": "037f4555a2ae05836069b9585453c9414dabf8ca5fffcbf46bdf3f03c78547d8",
+    "x": [
+     "07a258adb114c15a124d46129bc51fcf52cfa7d2519828bc9a72b4dc635453b7",
+     "07a258adb114c15a124d46129bc51fcf52cfa7d2519828bc9a72b4dc635453b7",
+     "07a258adb114c15a124d46129bc51fcf52cfa7d2519828bc9a72b4dc635453b7"
+    ]
+   }
+  },
+  {
+   "name": "끝난 의식: 9명 가운데 5명",
+   "id": "vector-dkg-5-of-9",
+   "secrets": [
+    "26f2e42d89651a87bf899c3e54e3b21283a88a12208de3c2cea7897ffcbe3c4b",
+    "9e1a2c737e07dbd0792a6b6ae44dbd9e21b9a1225ca29f6a079d1213b2df9fb7",
+    "efed010ef01457a25463f86c80f4f6c57a1f87bf2917526740ba4d4949af6c0f",
+    "86266dd3e4b28d774c7a127e7d8c7c9c69c7f9828a426a3c33544a10b4075cfe",
+    "16fcfbe4ba03c4d52eeddeded4ed9e06038c19475c67280a704ad087ed33a52e",
+    "c14c6ecd2f62ae51202711c0527fe6cdcd109d83374d826a11369e56b64d9cbc",
+    "7b7ccec39604adb05ba84a0eb90329f800b627da6a3dcad3b91af68e074c4a92",
+    "6a813fb4791f08109289c9c72fb9aae14cda40b6b67c5417468e4956787cbbd6",
+    "ad21985d95ae5ae8e768d5b78b44f254f89cebaf839da1a3697e9852582e00f8"
+   ],
+   "keygen": {
+    "mode": "threshold",
+    "t": 5,
+    "n": 9,
+    "ceremony": "attempt-2",
+    "keys": [
+     {
+      "e": "fe0ce7f6b5aea686ace7b1eeb98c558fb8cbf8bc33c3b2b3c6515e79dadee057",
+      "sig": {
+       "c": "08776e2d2edf605a769373dd774247e648e4a6701dd773b9657858687f3f60b3",
+       "z": "090b6bc7ca22951e36a32d560bd3091ce884b281b1b4f0f5dd502fa540db6947"
+      }
+     },
+     {
+      "e": "d08fe28a34c515314777e128d0dcb940be8704ea6af02e7d9443650780acd83b",
+      "sig": {
+       "c": "0a66f1517a5d62622c7643d3f24a8e010d78ad2ae83ef2925fbcacbc9b1e7b62",
+       "z": "0972cfd2486d58ac509db34854814920b16e9da870b537abc6dd56266fcc2428"
+      }
+     },
+     {
+      "e": "ee435116d8a7a66655158d34d11e9c35d12d21f3c823829f538fe588e70cf046",
+      "sig": {
+       "c": "0488f46b44f371eda7b5d58d9e90f316b6eb73725d89b933c2db60e2f93715e0",
+       "z": "038833886665578739f32040b521e4de5ecd20cede3a2605b77a866c39ff1566"
+      }
+     },
+     {
+      "e": "78ec2ee9753b04a71b95f9e43a6a948de06d8f835c78a6b196f80df00f80e223",
+      "sig": {
+       "c": "0d8934c9aff840e261a9ce47d26e4f6d3aa60623f649b5428f2e39e69048991b",
+       "z": "0e19e48a84f91500a5737b83aa43bb847c1d5824499dd67a98636e5efa3b5a7a"
+      }
+     },
+     {
+      "e": "7cc853ebba9fc332cb44077d0e918dc28e0aebe39bba383c835b8b25f480592c",
+      "sig": {
+       "c": "05f070428677edafc4314c27e42e81f74091fb3b9ce94177559440204e1843cc",
+       "z": "0105d317f499caf708cf58b9bfd9a1916b9c8bb68eb043785d597ddcafbb4e4c"
+      }
+     },
+     {
+      "e": "deab12067724fe5604af3167a655273182a589a1665d6c6b2c739697429b8768",
+      "sig": {
+       "c": "0a5fe0210f373fc154d1eeaf48b6886ce7f4f0c25842b8ac29c5ee0ac9bdb604",
+       "z": "003ef415d2c53ec76e9f01aec77d0e049a9faa594e949090ef4eda06d941a3ef"
+      }
+     },
+     {
+      "e": "7a830713d6fae5355370deefad1bb0c39ff5dc4e6df5fe59a57f3f8b523eaa63",
+      "sig": {
+       "c": "0b7c59d770acb22e318c70d8bd22a1eed1604268bc71a7369e3dd578e9871ee7",
+       "z": "0eb7f7cc91f5ffcc74b279fa6288df67b08ededd29ae5476d5c57cb44e67e6d7"
+      }
+     },
+     {
+      "e": "407ca467684a8d22ee88d5dcbd1a453b5d9a614c58421809e5c709bd6604bd4f",
+      "sig": {
+       "c": "034f8d353ddc856d29d6e7abf6da225dc1b70fcfd5e68e691f53873d85889814",
+       "z": "048723b5839749f318b6a775ae86be54cb302d26bab211b55a4c802a590f9410"
+      }
+     },
+     {
+      "e": "22bcbcbcf7f8af0432d6c391b3c18c596cef72445a9f8845bc31d290c4dccc5d",
+      "sig": {
+       "c": "0de7f255d56ce3f23e836cb5d3bf79812f6ff03b997e98fbe61de0448c4c93ad",
+       "z": "0dd7e65879a5f0adb63e0aa5422df75d9a616f1ad6a2a18e5b1335c29a9b668f"
+      }
+     }
+    ],
+    "deals": [
+     {
+      "commitments": [
+       "18842c2701c842192fceb1029fe87c2f03850a58fff7bc2c5704427b0e045b74",
+       "b69a68e891cc0910b6caa40d677debf132d2b1052709becd6b43269af804ae77",
+       "2ee21a12377bda98668d40c32d0186c2e4f95cd5ff5a82383e4e3ec49df01812",
+       "367f6928a3016571bd33241c3083d377c6bbc8dcb63f4e7cc3038fc36958da2f",
+       "8ac77de1fc41923e03a6affb146bcc6eefce12f7dde46d37e154bf56bf77e77f"
+      ],
+      "pok": {
+       "c": "0e9a7479c59bdb867456d4d1fba975bd194bf991a1786e20912ed363b5ba4d83",
+       "z": "047bf5d6e0106be2f89232953e0d64a40da73c5c4d6c41d020f558f6e04baa1b"
+      },
+      "shares": [
+       null,
+       "329d5eb9dbd4e19d52b5999f1e6da8ca23070bd37ac19eea56e1356c85bc6e149d8e7e116eabe9c7f07b4d2ee27e44eea8adc59b3dadd05badc5a69364145ace",
+       "908149d304d93820d70969559013e6ad4dbb58960ee4f66fb6a02282cba4565a03002ab492bb90afefd31b58dce156d0a202f72baf16c21a3aff26cfc312499c",
+       "d4fabd1b26afd71c33ed217fb925de02c4b08674a71c0d955aee2268309c6c72acfabfd1b4203787e9061a69257a8f9722777dd4ecec4e4bfe7a15fa4bdd156c",
+       "5ebf67ba92138ed274eb6796edda561c961d4f7adeff5ad25a977eb78c43d2867f3996819a24cbc89d135a49082c4a54a8a3a335e8cac059fd97670e9cff332f",
+       "c8f7d9dc81fc623c09ee2b17d5461b9b1dac736588f6b8252b030def34a5e8f6a2f912110c2053661b717b0e579602b34f7cb44b1543a319f06377dcfed24f68",
+       "c6b442692a6b4f944dba49fc19919494a12b06557c8251533ded58c59771b1eff18ca3943d8974042bafa5c400c29db659222c0a2c54b0bf4d15954cc8404158",
+       "98ed9ce24cf6b0d5b9b76fcf0015fe5d0bcdc95949ef8577cae7395aebca54dd7971b2af02d7e74c90e5f562c9cdbd48b4049622225c0aa273df1c57c8414876",
+       "91c426830b9ac0ce34201d601ffe21b070d08ca8771a210c470ed6987955a31dc41c561279a27a727fac6b20bb577b5e616567384628766ce1eaa01221738b5c"
+      ],
+      "sig": {
+       "c": "06f2b302473b895790519bb3e52b62b6081633c9e8442f06b6022544a33437a1",
+       "z": "054437414f5c586b0c87178bd437112abd36fbec1dfffb94940bc58f8b9feb2c"
+      }
+     },
+     {
+      "commitments": [
+       "842bdf072370096658f07a2b7cc0cd2286d1afed1b33f81bf59d32d270753a34",
+       "72b858a56052700d322399d8c91b778fca7af2f17e53481faa9bf1a0b3987531",
+       "a2fb456ad2c047178e27063d8caf37c365b092067ef75d76b7a374a0b6145618",
+       "a81873f8ed437f5d8cc861f571bde5138bfc19feeb3e95b1438e10662ede2353",
+       "9c28d5bbac0cd1e871ecb89366164914c1275d8357f6fd285118a3f30db52a2d"
+      ],
+      "pok": {
+       "c": "03b779a3562ac1b68bd88b76a36c467ad396d60574d5da3f68b07f7fe2430bce",
+       "z": "04876739e45739600d8537df9b0dde132fdaccc38e1c96ba2e1b9869b28ecbdd"
+      },
+      "shares": [
+       "163046095ab81c66b9f64db97396d82f9c3dfbb277b5ed33bfb85007460339b659c956adf2752be0bf8d69e0a957ab557d57b101503e7cc37295b0b1aece7d05",
+       null,
+       "f73530270545e660aca404a2495bd7f04ac95d9acba505f60b905eb5fe30c3b0e215fc62f17e8a91189c720f9d762b4755f08dce4ffb9bdbf1f0023f6ac19c84",
+       "7ca340f4c0506405ae58d62057a5a3a454d78bef41e22ef35b8c4c6d554c6dc824e458b23e2a82fbb12a49d3d77ec319dcf1c8ce72d82e2b0e2166e1c21b07a0",
+       "edf8f48ada0812234c4e2ff7770e6b81cb0d512aa43feb878313e0c28d841462a3f80007128b6b4d26e506ba4eee9903c31b229cd6c1d00d4af66255ed5a4f18",
+       "c11fa0b66603461eea10f8fe8f7a41d1a63cac21dd604f547cf24e27d656e52c4c820e576060598b8d4cec0d5e9bcd76177406a80bf6c01d4be76f6425fb3bb9",
+       "5547be242d24f64fd3f1862a7192605ba6805114d1e79a767a0befb1e855bb2c1cfe870acaa49c2a140c0d8d24e9e5a3fe0651a1b506eb9b2e548188f889c9ef",
+       "7fe2af788613ac9874253f9729ae75fe5f6b6f45be5dd2d3bfda3b5609d3e7764774af82c19b2a63f1d29dbd7ffe19d43f34ecfd970a85bafa3be9548a340ff1",
+       "e3ca2cbd2d46d46be0523709e92d8dc5e71b505f42dc3e966c77adb50a7409b8b69307146df73a41fabedb396f623287d9e8e4470265723460630a48aa8b7599"
+      ],
+      "sig": {
+       "c": "0c25e281c28ee0e578a9030f72e520692ad824ca150186eff3f95af29e8d1c44",
+       "z": "0626712cd6bb681d2f0e2e03655a91178afad8a33bff7b870e8ab6d4c21bae71"
+      }
+     },
+     {
+      "commitments": [
+       "203a528150457ec105f70c9ac403de650e62fa2c9ffc9449a7b0daac8194474a",
+       "40f86fecd3df087afec2d61ab5fa1dc217afe832def913b5614b8ce506838632",
+       "e81743dccfb805104a7e0047862363f6c20fee200965ba8b9288a11a8dcee73d",
+       "060328fa302c7b454d152da50c3bff1d25d4eac750074f88256c3a09ec31346c",
+       "dc7bbcf23aa5ba59e6eec0bba8ba63a0934c57d16748a8f8e263c751f254b545"
+      ],
+      "pok": {
+       "c": "083d50eb0cf5806aebc066f621e6c5b7fcc215b2da862fe722a362aac61d4809",
+       "z": "07f295a2cd8b3ee47e3e2d1692b6e4e1c00e97098a37f2e111436a3645e7147b"
+      },
+      "shares": [
+       "fb22688f528c06eb744c09b44a8a648d449acf64d5c2bbfc9af320f5d789105f2775acf7755fdcd535ea2276bf5ea448644284123a7728d567e12a7889eb2767",
+       "c39b11f197a3a796bba0688a3982e0a7eae9c0542bc2c7af05f5b9729c239770575da3801a273a68e44ec197c5df6bc325615b4878c769aa141ef79e8d2bf85a",
+       null,
+       "866493f34df09e6657064709d41a09ee5ca86c1f1cfe7405acfb12b57212c05a9611ad4b0a9cbb35842d0bfa8eee8eaecb3664ce7dbe95ff5ca77765910c5730",
+       "a2f62f5c939642f24ebe643dc6e7a327def1bde6e0968f7587f976872b0ac38ee7058609dbfea0342c86fdc1bbffdd2152b07bda59459c0fcd3d55995f1a3d0c",
+       "961dd4fb4144c8ab344b5ddc33083a939bde9596c53f9375d09a1705ee98c394c32cf91589602138bc5d6eb113b309a49605c84d6d2c8f274bd55a2decf53e20",
+       "1c2ad9079adc7d1452d48b1667adf7b9f68bd5bb6a575d80e90829e901e27f64a1bd2492faf6213d9d2e45773d2fc64325a4f6fdf3dff52e9ec01a3d6fd2de83",
+       "d09d2b2468bc7de8665fa7641b6c99fe1f4a384c91eeb6adcf51ce63a9565a7f1953a0d291de27251b09ec33e0bea47a2d063ef4be7642e99bb0fd5ff7d90051",
+       "82389a81ce50dee5332c0abed84bde451caa0d27fa6fa8b3172a9a15bfacc7fcd06cf9239ae145c336ddb83303e96e7a060f2d2a5b6da7e22052d9f7a8c62875"
+      ],
+      "sig": {
+       "c": "074419f3be87f3161497433c07d03f511063dbc4416ff35441049b313176dfba",
+       "z": "056d7438dbe7242a33f81d79f5c412231cc20063b95092dfb23f6510545f194b"
+      }
+     },
+     {
+      "commitments": [
+       "cef6e90f0d78f98dc7f30678725284aa579ac00b021f9ae868586118c062f863",
+       "9e89c130798c151c93fcb1c181d7194fe00890f65b8e5aaf19354c3d5dd7eb37",
+       "8ec5bc85b239f9396b8e71002427172d2551fc897ea399f1b597a582c7018a22",
+       "008cf45cea182368a0daa6cb2df5a67d9d6ede9fc7cd86e40c194be96cbb4c56",
+       "20d6455c7e9a43a6e61602930df944d40ba53debe5118b4f68a0735738dd6b18"
+      ],
+      "pok": {
+       "c": "06daba24c0f8ef4d58ec37ce111c36fcee87a4c0ff1124012f78926dd6b181e7",
+       "z": "02c9e2099862f4cc53d28a166e4323bea6c01bbadfc33727a29ce9b591e5cc74"
+      },
+      "shares": [
+       "b181491d43d98d12d1ebc08ce3d5591c31066f63833e57d013f609b1c2937cf498b6e347fa9437ea211db0db1f1df77059aa1da27b647a02fb603e42b4ecd5d1",
+       "1da4caa9315fff9e11575f2646599b3d09dd149bcc272915fbba6c6dc426ac7effd8ac5cbf155cd4890a7f432be9c892f8ae22e1065e65660463c10e3bdeba5b",
+       "2d99a01438c3ea9a3ec71173121ea325a6d2ee33ccda021461b7cf263436f0e873dfaa868141edcb8cc745c25e6f0199e791c78fab00ccaccedfa6849e6a66e6",
+       null,
+       "2d97dd399b3a69f0cd9cd48ff8c5d6519b41ba107fe7b83f1e416adf4f0539fbc4cf6ba27d5776961f0815e1641599bbd1c6e116c0ad610f35f6e6326a43fe09",
+       "f56ed95c4ca3181d928103f38e626968d636a2e728b8fec993932111e269e996681e31fb0119df2850d11bad867cfafcdf95e42f4c0fa8696f4dd38c45a6fa84",
+       "895f4e9a464ed2b11d86ba5389e6c07dcca6b4ebdaa132722e87ad4af24214576ce7a58d58b2cccc10f2cac1fb8c608196e3a45538caee1e5f560904ac75054f",
+       "84c2c438bafd4c10eb2b31307adbcbfc6c29fa5bd23767457d02698b0cdadcc5cab134a5c32289ac3e65e28647f1ff600732d4bb9cd6588abf2c69eb65715f7d",
+       "83c15c58657887ef6eaaa40467a46313ca49806a4f7b61da27450ac286a9139c58f55a0f644bed309f9ff6bc6076b9ae802630648c22abd16499a514975bfd90"
+      ],
+      "sig": {
+       "c": "08c13bb614c6574a933799ab54bee1ddb2ff381cd1137db8d8a82df80f78431c",
+       "z": "0a1ba9aed02de0b86697caa179f326f1e1940cbc8acc48818f7e93337b1c7e7d"
+      }
+     },
+     {
+      "commitments": [
+       "d492cc4f83988e73b1aa97bb5f317470dc06c36bd4e111ad027a02a9354ce62e",
+       "38a584422429b0afb0609f7e85863b6e77f8cee89b222815cf5310eb0a3b310d",
+       "ce380d2b3dee1534014d9da130ba1d5229643b63a0e42944be7a8a0c77333f35",
+       "103e78f0dcac99345c403c3eea1d709a0602a32e088fdbf3a3fd569977707469",
+       "e2adcd97121de6b2c097503369035d207093e4b3658aa21403e1ecb76619ad05"
+      ],
+      "pok": {
+       "c": "044a29dfba9b6144080c75060f06ff3244d83c8565fe890641e6fa741399efde",
+       "z": "055b5ca209d90a0ff89327300bb9b492a710444771c6ab67ea9363578a2af0be"
+      },
+      "shares": [
+       "fde74e3f11bb6ac39d360f6040a44b8590101c6d70984d632616b0b2cf61258f07587da7572ab3f25a75d346558feaf016a33dcd1c1a42acc89d59dfe37c468e",
+       "2687e480fb9bcc2746ae292640f3200339785256eb41344984bdaff731fa76fc67f801377aa0c4ae867853b5ebb7ebefdb8c80f328fa398b19c5f275688517fb",
+       "c04e9882ecb4a0fceb783d5965b43e27eb38600ac45046f9fb626d524519c65a470525484a29a33c7e373b09c6598d0063ccd46638ff1b6b1dbb784b71a91f94",
+       "5db2d238c4e9439143072653004b594dcf421c5a7d4d454aeb4acc2ae94988e65a35077b7e7ed27df745969970857d6bbb9c8dbdff11108a60ed31cdebf4c53b",
+       null,
+       "ca935e70501c11d911cb1e9949f62587681453fdb8cd6aeb910f432fa36470164cd7e6f06d625c88f86de7347badec50228959787bbb0c9b960808c67f31db92",
+       "9e9885abc16505eae2b1639c1b0140bedab6fa44ae082ab1efb8b71e52257dffbfcdbd0c34925b93aa7eb1693c5cd23b379920cf7a15e584c4f108e757fb7e7b",
+       "108901ab6a3f2b40d64e4302030eafc4ef36e92390bc5cb45254afc389a656be22a1d84601176776c70809b13ccacf19540dd807ceb897769c11f0cf99df0496",
+       "3370ebddb9637c69eb230942fcfe76d469609b307fae6533f02a333b9375cb21259d2e402dd323734cb1021bbb2325533e4c4569084238b64d6db2ec56555f75"
+      ],
+      "sig": {
+       "c": "0f3b87cdff470f13443df0b00e85dd549e19f909d52b7e0cecdcca2e76daff54",
+       "z": "0c21ee2f093d5bd96d16ee2c9036be8171a1a0783e7c09edcff6fafd76020c96"
+      }
+     },
+     {
+      "commitments": [
+       "fe27723535fcec2dfa890d8e1bc3c7ad1a4d5de45c1cc5f2cafe0938a715ee5e",
+       "1c219e82ebb86c81e43b64c4c6be7268b53a36f94f8b7ca2da32a135816c4f08",
+       "5ebf20c506590c96c2a13f19b99cb9fddeaa38ef65f237ed0223313c13a8027f",
+       "f803eb42b61339419b394bdc2b80e88a102b0801ca92b77733e351d2bdaa7968",
+       "98b9563fc14fa7adbb56946027ea19d7182400791bc8043579ac2f87fe6cb370"
+      ],
+      "pok": {
+       "c": "0713c1d0bed6d980c951954c52cbcc4f1d853b4ae1116489e58086ea24ed4650",
+       "z": "0bffa61b0ecb5c1776300cbfbedd2ec3cae1902ca887b39d743f9418f9f2aef0"
+      },
+      "shares": [
+       "eed395ec681744f4956042ec36b45049471374089ce317c21f7866dee5ea168964a77c6d46cf7c526791d73e088996d917ccb5ddbcc8cdf9e224c8e94d3d50c1",
+       "ac3adaba40420f24775b62883d4e45817e153a71be7ce108d3783a05d2b3c0ba9122adcab9337027fe7733dfb4f7d7199c868a6acf838ff5d4e87e324d37bf08",
+       "792b1e0af2c5acf461f945d6e56aaaa7bae98b12ad6497865d9e22316328585f4844b2fa2232bdbbccdd1dfaface7754d2a97957524b97863856bbfe33f4c635",
+       "bd7df88dce92408ac74a010ef49ac1b6af4251472b2dfadabfbe7e1078216d7f559eabe911aae8e7210ab3de3c94e1395a6a9975e0a4c292eb2efe21c7ffa329",
+       "716b4827e7d7531d107fb7126e24b049ed61b5a6580a90d1fecfcd050e2e39f23c683860792139b89eebb61b60277de0938821c0c763c39278008e86be09de51",
+       null,
+       "68d98e292b487b19303fa27eb792524287cce32e44e0754f5aab16322170bdbbf456b41089484490dca75088b6739ca42ef08e59cc5a31f7006d82a60a7819ee",
+       "2cc1852a50c25781e0eed114263c766f60afb02c0c66f389d2e80e8279b0ac7d265647f6e89789f2ca0a8baee90bf5fbf0db9756ac225fd35fb507852f393a71",
+       "2066feb433dea23196bb7b99df4628e8de7fffd7caa161465314e6d3d94df77217bc96c139ab98caa74830d2cba4b42d9cef9f1ca1e17a5e4f589089a7c79940"
+      ],
+      "sig": {
+       "c": "0d5b2b29ae07994a6e2bf435584aa891fefd41566ddcc94dcba28c8f564e1dce",
+       "z": "0e2bbf55a6e02a6742268906db4dda99981ace84fa59b32f7e0ed515b2e248e3"
+      }
+     },
+     {
+      "commitments": [
+       "621601e9b1c815a6c4f44f185068d9d623789c45bec5d9d4bd18fd6edcf2633f",
+       "7a2df44c274cd59612b490570e7d02f096006694e33dfa095fa3399cd38eed7d",
+       "2438f9c535a33eef103dea065e451236d069be4c41ca01c6d908ddbe0a68f322",
+       "f6bddd38b46fbc276b7a5b8a9caffd91c7d8c089c6ca04ffbe976df9c5a9bc13",
+       "0448df6ea3d71c2ce625c7ea197d34619126441b8225dd5ef0c0c1e3e25f9b68"
+      ],
+      "pok": {
+       "c": "09f6c0b44bf15c3617cbc6d37f9972fe78e484c2a4570094d5fc7eef12715d21",
+       "z": "03a244236723819653a1f1623d253d666a46f34a65f0773121b2cdff8fce024e"
+      },
+      "shares": [
+       "5be66de3340e18943ea08110b02cd5045315a38a245a1b1adfe1184193aa936216ed336a1a338cca5932938efcc3999543d0629154a39648be4876dffe890923",
+       "219a3ee1a2fa3fdfcdbd575a2094a5a7b4262b86b510674bf685b9eda1f7d6cc9a4d1f1b62958ab375a31541ca8303ac6fd3b4404a5fce1d2bf5653c2a58665b",
+       "2988ef54621388889a8e6132e2dea949fc20b3d5d60f256ec9f9f0cd98402e4ff5e8f7d82cb18e941d26bfb1c084784ca28585e2fa811b06179387b6d14a14b5",
+       "0ed121e0e518bab625a0f82bf26ac279db81939cd10a77c49889e0432d2147e27983b993d55d203af9ae63a486ab5522c4b4afc0b3109c9271d5029d3fd104a3",
+       "34477dfc967cb6b8a4c1480102642fa94f38ace1a940f2e25862b0db7fac7d110cfdbe544f236839c4431395030ca2927498574bb92dcd2cacaa5328cb187495",
+       "5c24cc1ca9b88fcc50c683336d593991597f29cd9239bc84f88b94a2bf5f91d2faf124720d6dfddc0028d7a8fc2500ec2b8b1b1cdb0e4ff11117bd4c1120211f",
+       null,
+       "e9e3f16633423a3ec947810422f591a6b2b54a9b81290d2283b7eca03187a5c59bd02eaa1fa6e4e35bf68811c19b0b776c80b280a710f6770c9ea7483191397e",
+       "9e52bddf4ddc3eeecfadfc2470e733ba5ffd6a3401440110d09378b98462f56359d0d8e59c8ec3de8192eea19b856fa17159276889c9318e27a67c8676bdddc8"
+      ],
+      "sig": {
+       "c": "0a54d3fd11a701cbbf2ef687d655b8223a508df92041defa2e1fe6562bdc990b",
+       "z": "0a7a7c86be31be95d74cdc6b7b21aef801cd8b12d3e657fb0e5da6817ff7d210"
+      }
+     },
+     {
+      "commitments": [
+       "b8603240263dd20093da270771404fc5133f8fa745cffdc1464d17bf816dde12",
+       "f2feccaf4267bdd1a233bc4e9cb178ed8bb9ea8d72ac845577824d069422822b",
+       "b69eccea9ea973e4898379a9c1f71851da1f8140112be93438fc17f9168bca6f",
+       "5ee8a9939c8e20fea0b41df207a2775cb3b259735371cbf9a7c7f89d29f39d27",
+       "0efd4baa650c3b5c63ac4470ebd75ab907d34c6f7b2ab94b38ef2bfa3e373f3e"
+      ],
+      "pok": {
+       "c": "0638129b820790e3f5d889d8d85b7aadfe997133a5c9a5d667e59c092e7236ec",
+       "z": "07ab634a5838ba6b9108280e6b322800008e050e863d00c9c506908cc5b64541"
+      },
+      "shares": [
+       "045a05b42cc30f4940b2fa94c4a625ba4c41582c86b69282d63b3c9b895ffe928bbba98acba4bfebde3e69b422b062ee8fdc1e42fe30e7d2bd541c134b1561da",
+       "23ff028eba7ba01e1abf462624ae9815ba663174f44326c51a21c3033958eb70509e61ff4a6b0a3f67d1831cd7bc5184e5a45afe096226ae7527a40e707bde77",
+       "31948a37701fec87241fe61f5a9080a3f16a52c4ecfe157040c8de7a5aa7fda167dae809f7a07884688be169b67c9001db82522e7fa53f00f81b22b8d84036ce",
+       "76996979a600e9b066d685fa879e0f3a714605e85568f427190681b17886410a7a6c9e87cd1a9e4aa515859a01c9335fffb9ed5861d3b186626da52c53202906",
+       "11adb0b3088fe6d419317af276837b92eaf98a26f5872fa8b56452f399bee6017504ffe344c29d96732bc8e12c1c9903b0ee2f91111d6a9c8f3e1c6475dcfe39",
+       "36bff5b471803d651b40042f63d919621f99010af06f4245e6fcba2b0be19a786dc1fa3165551bb9990fe4fa2143293732911074ee48f4272e7aa85a6f31b5b6",
+       "74f468964e454f1e4e0a555c9513b7377551c2b40852761e6e38744444cfb918b498b12274bf6dbd6c355688d616a5418244bb23884ca9a94daf38bbf21e6eeb",
+       null,
+       "2ce017c821492eedc6f1a0c1b64ca9d5e106248ab99a9919d79fd8a0d3f0ff3dbe9fcfc216921a9c3bea6d03c79403f9fb0844e989fcb432dcf7bf9494ecfe61"
+      ],
+      "sig": {
+       "c": "0eb8ead8df97306d6d410c4c670ee904640c4fdeb6aa62d73c510a492c62db33",
+       "z": "0f88b26e65204784ce03638fe66a736a4d2800065085a1e388c741ecc10fab52"
+      }
+     },
+     {
+      "commitments": [
+       "041b19496ac55b5d162b623199bbfd74b35c1c40e7fe52fe4e429e5c03129533",
+       "f45757a46e18d8aabef970c374e5926c11bf54ebe8a30c4fa215138f9f7f3f06",
+       "2e7b6df30432cb772d28206da411d7e9f40eafd9c4092003c3c3b8c155cb1030",
+       "8682e23a3b7557d9fa37cd4714352682b2d615b7f85db1360e926d0f4ee69e5e",
+       "e6bd50d11201956369b447adfe7dbbf60797d78dc228a39f78ca135cf2f1e407"
+      ],
+      "pok": {
+       "c": "012901080d4e6cec8ffbafe042e9c5430533351fe7e9f2ede1ce7b3fcba37c53",
+       "z": "0a31a7814b523bc7930b146a9d009e9fd35a2567ffeba861e59be49e6b49c2c0"
+      },
+      "shares": [
+       "75e6493fe7b7fc84542086fbaba37eb3110c69b4f7edb55a75b8579bdf3872b47d131086befbc068a7dad10be2921256b17c5f3c70afb87bb3e1a703c707d6bb",
+       "b94a4aa1c58519ede04d7db1de48751e3c4cc545c2fcd41f9ee6a736a3fb566b747fce36cabb8d8740f023450182bc7298ac1f74b5d21e4f2ad89b5af4a42600",
+       "ab3b83930e63cacb6d1f621485834419b178f6bcf52f34b3e5e42f88fdf86b4eebb45e88971cd2aac33ed87461a87ef45e7cfa38584481325fe19f6d666a1dc8",
+       "78ecc5ae600029d2211868206de56ebf4912dd1991edaf18d93f08712bf009d58e553ec39f1c8391ffd83f210fab6e634d24b2c218b41b663236424f644edfc1",
+       "22a2a6ccf640bcf00bd3ddb2e85ac2d8cb1d19ab7519fd2f8f129c03c502c0cd9898e7255230d7bd8a957ec6ad1125d7d5b7cd61dc96667f32ff7124cc54057f",
+       "b9219c6e6687bbf68e7cab9725f98c489573d87729120bc8c9bd3ebaa27fbcc44cf0cf75ac9126c0f80347c009f7fd6c78bccf24b48baba05c6042be37f2cefe",
+       "b3f6f7fd16e124121260fc6a37cdf1f34bd8b231beb7dfdcb765bcf837100a53e80350cc4c18b0c4ca1d3d7ba2e5314782f7e972e19a77cd4f9852601232ccad",
+       "7629c9b7351292c847661f0c14fbfd86a64dc6b3150f35531b7f6a48f818a679dddf8eb7e7e5c30832c579ed7374981e9e68e7a279256cbea8e26269f70eedca",
+       null
+      ],
+      "sig": {
+       "c": "08b45931167de65e0f6049846dd0638e99ecab1b034ad4684bfccec3c1db35b9",
+       "z": "0b185b2063cba9d126292d93736e54aa30bf6889869dd89da61e60cdf231e130"
+      }
+     }
+    ],
+    "confirms": [
+     {
+      "sig": {
+       "c": "009f9f7202007c7771385e7d22a05ea56695972a7573c7e1fd90a31ec123e328",
+       "z": "0b993bee022ff0c5241fdb5cc38789c90ac82ce533f4b45db66b2d278c2387c4"
+      }
+     },
+     {
+      "sig": {
+       "c": "097c803246df3aa51452b7f946658cb8f3524634210cef08068edc77e2e04209",
+       "z": "00699ddf8514b1c1ca5acc9421f3c9c0dd9ccc6abab949916c03d122623d69a0"
+      }
+     },
+     {
+      "sig": {
+       "c": "0d9d5c7f4c9978efb17e6165ae96b9a638a90c85b07deed6aa6d2251b2ec1319",
+       "z": "09b4cd2e7a3ab3de5a3e38dfa50bc70821630d8c0d0344bd2c86bd7cddc5c12c"
+      }
+     },
+     {
+      "sig": {
+       "c": "0f2066c166d0c1c673e96cb06525071092c0b73a5e77bb89cfcb1227fa9237f0",
+       "z": "0c20d2ebc47c6840bc476f81a10ac12afeb07fd93fd92c5b5243fc174db68ae2"
+      }
+     },
+     {
+      "sig": {
+       "c": "0aee364cdd2dea0a382b4708290b5ec23b89eca427013334e1d1421927e1b0c4",
+       "z": "07c4ec2192be1e0705f1f876e57be59055bf49e066b501f616e5da8a5b33de8b"
+      }
+     },
+     {
+      "sig": {
+       "c": "0aaf65cca8afd44343975120167da486b3c720e60922d82e0851a1f8d4ebe00a",
+       "z": "07759471d43a62533f51c836003f30c88dc3cf0ccbb8c66ad87d8dc7f81d7b05"
+      }
+     },
+     {
+      "sig": {
+       "c": "0f7ecab45a961a8dda74e5fbf731728b57417f0225aced6487039501b1ee5b86",
+       "z": "0ff4a3e96733ca937425a7135d3105b336ca16315808764cd89a1e4db4037000"
+      }
+     },
+     {
+      "sig": {
+       "c": "0732865654cbf7ef6dd7914584b7667f45b01bffa07163c76b127763f8d3b8f3",
+       "z": "08e7502a2f1c833fa8448aaea514bfa0dff16ae4854ff05f995898813290bfb9"
+      }
+     },
+     {
+      "sig": {
+       "c": "07362426bdae7183ec38dc1bfb6e0ea315698ff1e2ea27df3a6b160f318ccf19",
+       "z": "0c4978410d34e4f1e399403ef794f5c06ad9a3532ac918967142a5c113c0cfff"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "stage": "complete",
+    "waiting": [],
+    "verdicts": [],
+    "h": "74484d3abb5307f0ad87c8b800bdd96616c4d26df18d779e8b8bcac739c4536d",
+    "hs": [
+     "5c360bf82e0c7318c990332fbb8778698ec7f95a8b095f57633d1436ac989a16",
+     "1a5a7f0509503d13c62d24718d0bf771c2410d029d150f0745e7828f1a6ab657",
+     "36699bada62e6bbfc148be55a5d7e0d6cb78e24915d3aec58847fbc8a1035c2f",
+     "e4f9c482e724846b12f13f1c3398fd29702c27c58086e356993b02e5e9609617",
+     "243d7776bb4b68f3eace29cc46d7296ea11f82f475d3629eb04187d6bf5aef18",
+     "c0b1908c75f749c6a143a758b7b9a5e13c70b060ae57077da3b4f85e91f3d558",
+     "f044066db3b730abd7c640636a085b1ab3ded5f5b02fb9aa652c8f09560a301c",
+     "a802b90072b2f62d4f319669e6d5415f8ad6ca9db07f604899972e9769aa4d47",
+     "3afe9b472553b335fb56038c768a0eb767b83f2053a6189afce451d26c5f576f"
+    ],
+    "r2": "a940f85cae2e8e9e1aab13f49db107e6a36b8472fc7af1c17c4ea8eea4578045",
+    "x": [
+     "0c9a3486fa578696e325617aae24ba280e26d64a13561e0b7d82cdf945d14677",
+     "075aabf18d0e263ea1db79c645277eb54e732258569eb45f38049629aa1b0809",
+     "02c80423eb40f1c87bbc49bfda20a99680dcc5c9edcdf71ea329a6b5481ebd99",
+     "05355b359f604b90fa3424be7301fbc2d064ed724ee1db3edc9c9f11a74136b7",
+     "05d42141437a2e9860c985bbdcf8c031365589aa31cd220de55f7c4a8a2931fd",
+     "0cb41864813a2e82ad1d0f54ac6dcbd8a3ff420cd66692df51f05f36a8ab04e9",
+     "02c354c011e9779796e98bc83d057dafc41c87dc1b8224894212632898e72016",
+     "01ce3c77be6ecec29003ecf8b19fbead632c7759adc70d9419298d72a01732dd",
+     "047f87b25f4e9192c45b4c6af45801c80717f66dd8d9b40ac5dedde2e1c107b4"
+    ]
+   }
+  },
+  {
+   "name": "진행 중: 통신 키가 둘만 모임",
+   "id": "vector-dkg-partial",
+   "secrets": [
+    "00240192bab64fc07761d85629e738338bcb9ee2ff007bccf715588469625830",
+    "fe78ac683a1a48d19316577801a05860ce754db176cb922e5aab96a9606aeaa3",
+    "6bc7dd49ea53f64ecacc586ecac0db482d26bc8e478222a6b1af1d3530dab114",
+    "82548575880fd83681a0a99bc9f2b4edc71ab1c6798b35c3988ead5bcb9fc432"
+   ],
+   "keygen": {
+    "mode": "threshold",
+    "t": 3,
+    "n": 4,
+    "ceremony": "1",
+    "keys": [
+     {
+      "e": "c00d6bb7b165d9fd035026e284cdda9fd2d2378083e8f9d535458fbe6f254646",
+      "sig": {
+       "c": "0d83c0dec9ffe281c02cec6732835db3837c26a22cc73f4663f117555adb5114",
+       "z": "09187570b6ee60415304ba11c3257cf6ff62920275d16c7e91f810699fca72c7"
+      }
+     },
+     null,
+     {
+      "e": "0a441757eba885bd1298d40fae568d8be7997aec293ab959dbef67a88d5fda1c",
+      "sig": {
+       "c": "05ef9a5d3c388d8fe03c1ce20c640c459c4d5df553da2e91db314d05c3f498f2",
+       "z": "0a4f7b591437bf2476fbe1f709e39b62b6d79e007f2c09dbb5baefc274dcdddd"
+      }
+     },
+     null
+    ],
+    "deals": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "confirms": [
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "expect": {
+    "stage": "keys",
+    "waiting": [
+     1,
+     3
+    ],
+    "verdicts": []
+   }
+  },
+  {
+   "name": "진행 중: 분배가 셋만 모임",
+   "id": "vector-dkg-partial",
+   "secrets": [
+    "00240192bab64fc07761d85629e738338bcb9ee2ff007bccf715588469625830",
+    "fe78ac683a1a48d19316577801a05860ce754db176cb922e5aab96a9606aeaa3",
+    "6bc7dd49ea53f64ecacc586ecac0db482d26bc8e478222a6b1af1d3530dab114",
+    "82548575880fd83681a0a99bc9f2b4edc71ab1c6798b35c3988ead5bcb9fc432"
+   ],
+   "keygen": {
+    "mode": "threshold",
+    "t": 3,
+    "n": 4,
+    "ceremony": "1",
+    "keys": [
+     {
+      "e": "c00d6bb7b165d9fd035026e284cdda9fd2d2378083e8f9d535458fbe6f254646",
+      "sig": {
+       "c": "0d83c0dec9ffe281c02cec6732835db3837c26a22cc73f4663f117555adb5114",
+       "z": "09187570b6ee60415304ba11c3257cf6ff62920275d16c7e91f810699fca72c7"
+      }
+     },
+     {
+      "e": "ea4c8bce54bb2e940cd1d8acf769d5bb394f2faea663f24ab455da4875cbeb7f",
+      "sig": {
+       "c": "0d15bd3fa8138f00296c9dbecad574319a163f1e30c783e9d11a84e07cda5dd2",
+       "z": "0a665afa557913497a2ffef641cd784922fb165c5d9ec949ef6abc914cf26d01"
+      }
+     },
+     {
+      "e": "0a441757eba885bd1298d40fae568d8be7997aec293ab959dbef67a88d5fda1c",
+      "sig": {
+       "c": "05ef9a5d3c388d8fe03c1ce20c640c459c4d5df553da2e91db314d05c3f498f2",
+       "z": "0a4f7b591437bf2476fbe1f709e39b62b6d79e007f2c09dbb5baefc274dcdddd"
+      }
+     },
+     {
+      "e": "c0f8afa3995f11a8de0cad01d3fe01ea3688714996ae450012ab551ddf812c6a",
+      "sig": {
+       "c": "0664b7f1813861c85db910eefe5a16cffb1ad3c3cd01eec4d681cd3e937f6b2b",
+       "z": "0d9e123859f67c92120f047347537bc7dabb76accd10473138ebe4bd94603a9c"
+      }
+     }
+    ],
+    "deals": [
+     {
+      "commitments": [
+       "eaf26ca54691b6fd3cf4180fb8caaaf89f5b8a3c961716ef75701523d813aa75",
+       "3a14ee1e40963e67197ad87e992aec8857597f7d73c0e4e8914a88c609fb0c19",
+       "569289247cf3d8a3049925148f42ffe811030dabba8179639a57d2381db8520d"
+      ],
+      "pok": {
+       "c": "034abaa2b77b692ee978724b14672bc208b9cc4f3a380036967a18ae280d59d8",
+       "z": "07903ace85aac245cd8ea00adfe00450e1c936774a00c0accec127dba200713f"
+      },
+      "shares": [
+       null,
+       "06e2de19c475d07549877db498bc3f3c063c049ee410e9179190df75d7522deeb4313f99dbd5c325bfcbfd2b512d74e6dadc8d30440a9c9e96a89e6de3f1685b",
+       "0caabd7f7819cb57cce771273827eef45759d5f1210810ad810ed0e981dcd359c692179a4a2f030bce89d8e9cf45caa6457765dd3c6c89a9a713aa0ef205103e",
+       "f765ef8e6c5ad560486c7345297d6b8423750052fff031e0bcb9b8da951a195b27e5ff3df1c1aa8a89af5dcd66eff64f1ccb13df0c0c976ec39b1759ba5d8361"
+      ],
+      "sig": {
+       "c": "06c3f73826ccf63a24a997e2f2b1483bcadbe90eece29ea15a1365dadfb7657a",
+       "z": "04a6a06965423c1775589001d4ea3b3b854ac7e9dfb7f0eaaccfcc574a72f3af"
+      }
+     },
+     {
+      "commitments": [
+       "7a96451cd9ccf0b1edcd655bbea32d0eb12abd3eced60796124121c7c5059a2b",
+       "e2defc7ebf26b7301d9e1b7ad0ee82272e96fa37463559ba48b985bf84ed4e02",
+       "4c80dd021ee9ee72154c352091c6ee7328d286fda54027769553854133d62c5d"
+      ],
+      "pok": {
+       "c": "0d431ef0275333e457f1e7e41e46118bc685c9c5a9242637252c249b611609cc",
+       "z": "08e5be1ff14d1be5d8d372a10b0d44e8a75e149a6d1ca617400777ad84f420fd"
+      },
+      "shares": [
+       "73b9f11acdc528912af4ef8ecb1bc26195fd4da35ec28b998a17cfc49f690e97d7c87d2588dcf2b90ba43ff0a326d5fc53bfd5449c2a3ef528488907252ee641",
+       null,
+       "6b125220e92e822d07aa274acec737e8080b8758b4107039992adadcd2b2d79a8da5084d5213829dcb5e6ad2ad2b1b6e8e7d8a46b539a5b472a2c682ff925493",
+       "2f302d06deb4e128635c074814171c420e662106b411dd4d68662c6a53f80260d03c58815ee8d03a088a72be270847f4dcdf7df9d473302a99d2073c31c7bad0"
+      ],
+      "sig": {
+       "c": "09018ebdc10288583cd25a348284f69e3af92ca0d83a0e8a876ab1415d85e47f",
+       "z": "0bc4ef5320e057c62c3536c3b770b8e7dd2df15e3c68bd135c32ebd20b95e7b6"
+      }
+     },
+     null,
+     {
+      "commitments": [
+       "e2bc3ae2461ffb68b7762f0bce93cba6892fb16b8da933fb6a1c1a1c12238d6b",
+       "d47ae9c43df4c1328a3de13c1403ca7ac54ae7b96777588c87da3381e9447210",
+       "9887b748370da9ad69671b5172af71dfdccec685299e7cd089eaebffb82da726"
+      ],
+      "pok": {
+       "c": "09e904201ae30821d5133c54095c3ef2ce337eee55faaff361d9f801f0186a15",
+       "z": "0c9b110849d2170b2557b5a007525536ac45db30ebc753858201846815a05d0b"
+      },
+      "shares": [
+       "c5243890bce6be1e4ce830067dc9b5ff7b583eae0f177b0707b909e8149583a5890179f1d6c3cb8ee3e25e98fdb3e7a8a75e618a0d19bfe6fe12d5d6fa85c7cc",
+       "e53a408dc4a7fe18aa084b61c74d95329cc6d59af1dc89b2fde103de38e52fd30c464b01eb8ca343133c7dd03606b96c2ff18b27cefe9118fe8ce382323b83cb",
+       "a38574e8f60a778bc962f4455161977e97a533ac35db3adf2678787982eed8d0cca1bba396bb6c21f1cb9f4c8b96d2f8f34c644a02a655f84276f8942b543278",
+       null
+      ],
+      "sig": {
+       "c": "09d54385663d41f25cdb49542c7d3d07214758ad86b03a8b9267271e6e68c5b8",
+       "z": "09771e3920c86c0ee7462e7006acde29067b40ab74b37a53c7ff8daace90196f"
+      }
+     }
+    ],
+    "confirms": [
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "expect": {
+    "stage": "deals",
+    "waiting": [
+     2
+    ],
+    "verdicts": []
+   }
+  },
+  {
+   "name": "진행 중: 확인이 둘만 모임",
+   "id": "vector-dkg-partial",
+   "secrets": [
+    "00240192bab64fc07761d85629e738338bcb9ee2ff007bccf715588469625830",
+    "fe78ac683a1a48d19316577801a05860ce754db176cb922e5aab96a9606aeaa3",
+    "6bc7dd49ea53f64ecacc586ecac0db482d26bc8e478222a6b1af1d3530dab114",
+    "82548575880fd83681a0a99bc9f2b4edc71ab1c6798b35c3988ead5bcb9fc432"
+   ],
+   "keygen": {
+    "mode": "threshold",
+    "t": 3,
+    "n": 4,
+    "ceremony": "1",
+    "keys": [
+     {
+      "e": "c00d6bb7b165d9fd035026e284cdda9fd2d2378083e8f9d535458fbe6f254646",
+      "sig": {
+       "c": "0d83c0dec9ffe281c02cec6732835db3837c26a22cc73f4663f117555adb5114",
+       "z": "09187570b6ee60415304ba11c3257cf6ff62920275d16c7e91f810699fca72c7"
+      }
+     },
+     {
+      "e": "ea4c8bce54bb2e940cd1d8acf769d5bb394f2faea663f24ab455da4875cbeb7f",
+      "sig": {
+       "c": "0d15bd3fa8138f00296c9dbecad574319a163f1e30c783e9d11a84e07cda5dd2",
+       "z": "0a665afa557913497a2ffef641cd784922fb165c5d9ec949ef6abc914cf26d01"
+      }
+     },
+     {
+      "e": "0a441757eba885bd1298d40fae568d8be7997aec293ab959dbef67a88d5fda1c",
+      "sig": {
+       "c": "05ef9a5d3c388d8fe03c1ce20c640c459c4d5df553da2e91db314d05c3f498f2",
+       "z": "0a4f7b591437bf2476fbe1f709e39b62b6d79e007f2c09dbb5baefc274dcdddd"
+      }
+     },
+     {
+      "e": "c0f8afa3995f11a8de0cad01d3fe01ea3688714996ae450012ab551ddf812c6a",
+      "sig": {
+       "c": "0664b7f1813861c85db910eefe5a16cffb1ad3c3cd01eec4d681cd3e937f6b2b",
+       "z": "0d9e123859f67c92120f047347537bc7dabb76accd10473138ebe4bd94603a9c"
+      }
+     }
+    ],
+    "deals": [
+     {
+      "commitments": [
+       "eaf26ca54691b6fd3cf4180fb8caaaf89f5b8a3c961716ef75701523d813aa75",
+       "3a14ee1e40963e67197ad87e992aec8857597f7d73c0e4e8914a88c609fb0c19",
+       "569289247cf3d8a3049925148f42ffe811030dabba8179639a57d2381db8520d"
+      ],
+      "pok": {
+       "c": "034abaa2b77b692ee978724b14672bc208b9cc4f3a380036967a18ae280d59d8",
+       "z": "07903ace85aac245cd8ea00adfe00450e1c936774a00c0accec127dba200713f"
+      },
+      "shares": [
+       null,
+       "06e2de19c475d07549877db498bc3f3c063c049ee410e9179190df75d7522deeb4313f99dbd5c325bfcbfd2b512d74e6dadc8d30440a9c9e96a89e6de3f1685b",
+       "0caabd7f7819cb57cce771273827eef45759d5f1210810ad810ed0e981dcd359c692179a4a2f030bce89d8e9cf45caa6457765dd3c6c89a9a713aa0ef205103e",
+       "f765ef8e6c5ad560486c7345297d6b8423750052fff031e0bcb9b8da951a195b27e5ff3df1c1aa8a89af5dcd66eff64f1ccb13df0c0c976ec39b1759ba5d8361"
+      ],
+      "sig": {
+       "c": "06c3f73826ccf63a24a997e2f2b1483bcadbe90eece29ea15a1365dadfb7657a",
+       "z": "04a6a06965423c1775589001d4ea3b3b854ac7e9dfb7f0eaaccfcc574a72f3af"
+      }
+     },
+     {
+      "commitments": [
+       "7a96451cd9ccf0b1edcd655bbea32d0eb12abd3eced60796124121c7c5059a2b",
+       "e2defc7ebf26b7301d9e1b7ad0ee82272e96fa37463559ba48b985bf84ed4e02",
+       "4c80dd021ee9ee72154c352091c6ee7328d286fda54027769553854133d62c5d"
+      ],
+      "pok": {
+       "c": "0d431ef0275333e457f1e7e41e46118bc685c9c5a9242637252c249b611609cc",
+       "z": "08e5be1ff14d1be5d8d372a10b0d44e8a75e149a6d1ca617400777ad84f420fd"
+      },
+      "shares": [
+       "73b9f11acdc528912af4ef8ecb1bc26195fd4da35ec28b998a17cfc49f690e97d7c87d2588dcf2b90ba43ff0a326d5fc53bfd5449c2a3ef528488907252ee641",
+       null,
+       "6b125220e92e822d07aa274acec737e8080b8758b4107039992adadcd2b2d79a8da5084d5213829dcb5e6ad2ad2b1b6e8e7d8a46b539a5b472a2c682ff925493",
+       "2f302d06deb4e128635c074814171c420e662106b411dd4d68662c6a53f80260d03c58815ee8d03a088a72be270847f4dcdf7df9d473302a99d2073c31c7bad0"
+      ],
+      "sig": {
+       "c": "09018ebdc10288583cd25a348284f69e3af92ca0d83a0e8a876ab1415d85e47f",
+       "z": "0bc4ef5320e057c62c3536c3b770b8e7dd2df15e3c68bd135c32ebd20b95e7b6"
+      }
+     },
+     {
+      "commitments": [
+       "d40b814619c88c816dd3f0781f9b2cb71aea95139178e5066b4a050676dc9401",
+       "c89e52794562497b654d7fc0b082c32259052609b9a649da5f5d00a24e7a5526",
+       "1606405cb1214eebe6ea59ca6534da5eb07cca1fe4c570a936015682ed139473"
+      ],
+      "pok": {
+       "c": "04d6a82bf92ec57d9a61edd3e678231799f6c0f9d1860f20351ae0d22a6a855e",
+       "z": "01933b0eff0467fc51f70423f16ec8d36397ab7cfa0d75f4b73ea113a9276473"
+      },
+      "shares": [
+       "79a880376403e6fec35f894e6c29762bcd8324c02b72597c9f2b28c1b0e87ea960f0146c0857e18eef9025121bd0a9a3bd4523c4b6320e040300cbedd839668b",
+       "1678664f2019b0766fad814e8310b98fad3e3cfeff9cba55ba0524b58c3bff308201ced95dd47f57e5f15b7b110d588b93fff77cc6d766b2eeffda418318240f",
+       null,
+       "db3efdee3860b4adda8ef2b62a9359c9564b564c15302fc0635eba8182cd3d97fca222da16cd93a9adb03c8de325d4de22a0a4a676041fc38f7a1b78aaf46868"
+      ],
+      "sig": {
+       "c": "0111ffe1fd2893d0f11ce04f1cd35bd350aab456607eb065b9e81d1536ad8055",
+       "z": "0366f144acbb75ebc437e3cd3ef855672cbc96715982ba0f292d8bf05af92377"
+      }
+     },
+     {
+      "commitments": [
+       "e2bc3ae2461ffb68b7762f0bce93cba6892fb16b8da933fb6a1c1a1c12238d6b",
+       "d47ae9c43df4c1328a3de13c1403ca7ac54ae7b96777588c87da3381e9447210",
+       "9887b748370da9ad69671b5172af71dfdccec685299e7cd089eaebffb82da726"
+      ],
+      "pok": {
+       "c": "09e904201ae30821d5133c54095c3ef2ce337eee55faaff361d9f801f0186a15",
+       "z": "0c9b110849d2170b2557b5a007525536ac45db30ebc753858201846815a05d0b"
+      },
+      "shares": [
+       "c5243890bce6be1e4ce830067dc9b5ff7b583eae0f177b0707b909e8149583a5890179f1d6c3cb8ee3e25e98fdb3e7a8a75e618a0d19bfe6fe12d5d6fa85c7cc",
+       "e53a408dc4a7fe18aa084b61c74d95329cc6d59af1dc89b2fde103de38e52fd30c464b01eb8ca343133c7dd03606b96c2ff18b27cefe9118fe8ce382323b83cb",
+       "a38574e8f60a778bc962f4455161977e97a533ac35db3adf2678787982eed8d0cca1bba396bb6c21f1cb9f4c8b96d2f8f34c644a02a655f84276f8942b543278",
+       null
+      ],
+      "sig": {
+       "c": "09d54385663d41f25cdb49542c7d3d07214758ad86b03a8b9267271e6e68c5b8",
+       "z": "09771e3920c86c0ee7462e7006acde29067b40ab74b37a53c7ff8daace90196f"
+      }
+     }
+    ],
+    "confirms": [
+     null,
+     {
+      "sig": {
+       "c": "0ee8d928acf90f52c5e0725decd95353e11494ba3ec81cf8e6d22e184531d089",
+       "z": "010a86f3ae5b2c3801666df01923a6afa20057ad6d4196b014ae5eb288624c1c"
+      }
+     },
+     {
+      "sig": {
+       "c": "0298d17fddc2154fa6054fb764cfbf61efc0b3df2fe5997266a04062b01749ed",
+       "z": "00654c3172707073c6daf323ec24965e8861bbf5e6191109c334932e235756e7"
+      }
+     },
+     null
+    ]
+   },
+   "expect": {
+    "stage": "confirms",
+    "waiting": [
+     0,
+     3
+    ],
+    "verdicts": []
+   }
+  },
+  {
+   "name": "중단: 위원 0 의 거짓 불만 (위원 0 의 잘못)",
+   "id": "vector-dkg-partial",
+   "secrets": [
+    "00240192bab64fc07761d85629e738338bcb9ee2ff007bccf715588469625830",
+    "fe78ac683a1a48d19316577801a05860ce754db176cb922e5aab96a9606aeaa3",
+    "6bc7dd49ea53f64ecacc586ecac0db482d26bc8e478222a6b1af1d3530dab114",
+    "82548575880fd83681a0a99bc9f2b4edc71ab1c6798b35c3988ead5bcb9fc432"
+   ],
+   "keygen": {
+    "mode": "threshold",
+    "t": 3,
+    "n": 4,
+    "ceremony": "1",
+    "keys": [
+     {
+      "e": "c00d6bb7b165d9fd035026e284cdda9fd2d2378083e8f9d535458fbe6f254646",
+      "sig": {
+       "c": "0d83c0dec9ffe281c02cec6732835db3837c26a22cc73f4663f117555adb5114",
+       "z": "09187570b6ee60415304ba11c3257cf6ff62920275d16c7e91f810699fca72c7"
+      }
+     },
+     {
+      "e": "ea4c8bce54bb2e940cd1d8acf769d5bb394f2faea663f24ab455da4875cbeb7f",
+      "sig": {
+       "c": "0d15bd3fa8138f00296c9dbecad574319a163f1e30c783e9d11a84e07cda5dd2",
+       "z": "0a665afa557913497a2ffef641cd784922fb165c5d9ec949ef6abc914cf26d01"
+      }
+     },
+     {
+      "e": "0a441757eba885bd1298d40fae568d8be7997aec293ab959dbef67a88d5fda1c",
+      "sig": {
+       "c": "05ef9a5d3c388d8fe03c1ce20c640c459c4d5df553da2e91db314d05c3f498f2",
+       "z": "0a4f7b591437bf2476fbe1f709e39b62b6d79e007f2c09dbb5baefc274dcdddd"
+      }
+     },
+     {
+      "e": "c0f8afa3995f11a8de0cad01d3fe01ea3688714996ae450012ab551ddf812c6a",
+      "sig": {
+       "c": "0664b7f1813861c85db910eefe5a16cffb1ad3c3cd01eec4d681cd3e937f6b2b",
+       "z": "0d9e123859f67c92120f047347537bc7dabb76accd10473138ebe4bd94603a9c"
+      }
+     }
+    ],
+    "deals": [
+     {
+      "commitments": [
+       "eaf26ca54691b6fd3cf4180fb8caaaf89f5b8a3c961716ef75701523d813aa75",
+       "3a14ee1e40963e67197ad87e992aec8857597f7d73c0e4e8914a88c609fb0c19",
+       "569289247cf3d8a3049925148f42ffe811030dabba8179639a57d2381db8520d"
+      ],
+      "pok": {
+       "c": "034abaa2b77b692ee978724b14672bc208b9cc4f3a380036967a18ae280d59d8",
+       "z": "07903ace85aac245cd8ea00adfe00450e1c936774a00c0accec127dba200713f"
+      },
+      "shares": [
+       null,
+       "06e2de19c475d07549877db498bc3f3c063c049ee410e9179190df75d7522deeb4313f99dbd5c325bfcbfd2b512d74e6dadc8d30440a9c9e96a89e6de3f1685b",
+       "0caabd7f7819cb57cce771273827eef45759d5f1210810ad810ed0e981dcd359c692179a4a2f030bce89d8e9cf45caa6457765dd3c6c89a9a713aa0ef205103e",
+       "f765ef8e6c5ad560486c7345297d6b8423750052fff031e0bcb9b8da951a195b27e5ff3df1c1aa8a89af5dcd66eff64f1ccb13df0c0c976ec39b1759ba5d8361"
+      ],
+      "sig": {
+       "c": "06c3f73826ccf63a24a997e2f2b1483bcadbe90eece29ea15a1365dadfb7657a",
+       "z": "04a6a06965423c1775589001d4ea3b3b854ac7e9dfb7f0eaaccfcc574a72f3af"
+      }
+     },
+     {
+      "commitments": [
+       "7a96451cd9ccf0b1edcd655bbea32d0eb12abd3eced60796124121c7c5059a2b",
+       "e2defc7ebf26b7301d9e1b7ad0ee82272e96fa37463559ba48b985bf84ed4e02",
+       "4c80dd021ee9ee72154c352091c6ee7328d286fda54027769553854133d62c5d"
+      ],
+      "pok": {
+       "c": "0d431ef0275333e457f1e7e41e46118bc685c9c5a9242637252c249b611609cc",
+       "z": "08e5be1ff14d1be5d8d372a10b0d44e8a75e149a6d1ca617400777ad84f420fd"
+      },
+      "shares": [
+       "73b9f11acdc528912af4ef8ecb1bc26195fd4da35ec28b998a17cfc49f690e97d7c87d2588dcf2b90ba43ff0a326d5fc53bfd5449c2a3ef528488907252ee641",
+       null,
+       "6b125220e92e822d07aa274acec737e8080b8758b4107039992adadcd2b2d79a8da5084d5213829dcb5e6ad2ad2b1b6e8e7d8a46b539a5b472a2c682ff925493",
+       "2f302d06deb4e128635c074814171c420e662106b411dd4d68662c6a53f80260d03c58815ee8d03a088a72be270847f4dcdf7df9d473302a99d2073c31c7bad0"
+      ],
+      "sig": {
+       "c": "09018ebdc10288583cd25a348284f69e3af92ca0d83a0e8a876ab1415d85e47f",
+       "z": "0bc4ef5320e057c62c3536c3b770b8e7dd2df15e3c68bd135c32ebd20b95e7b6"
+      }
+     },
+     {
+      "commitments": [
+       "d40b814619c88c816dd3f0781f9b2cb71aea95139178e5066b4a050676dc9401",
+       "c89e52794562497b654d7fc0b082c32259052609b9a649da5f5d00a24e7a5526",
+       "1606405cb1214eebe6ea59ca6534da5eb07cca1fe4c570a936015682ed139473"
+      ],
+      "pok": {
+       "c": "04d6a82bf92ec57d9a61edd3e678231799f6c0f9d1860f20351ae0d22a6a855e",
+       "z": "01933b0eff0467fc51f70423f16ec8d36397ab7cfa0d75f4b73ea113a9276473"
+      },
+      "shares": [
+       "79a880376403e6fec35f894e6c29762bcd8324c02b72597c9f2b28c1b0e87ea960f0146c0857e18eef9025121bd0a9a3bd4523c4b6320e040300cbedd839668b",
+       "1678664f2019b0766fad814e8310b98fad3e3cfeff9cba55ba0524b58c3bff308201ced95dd47f57e5f15b7b110d588b93fff77cc6d766b2eeffda418318240f",
+       null,
+       "db3efdee3860b4adda8ef2b62a9359c9564b564c15302fc0635eba8182cd3d97fca222da16cd93a9adb03c8de325d4de22a0a4a676041fc38f7a1b78aaf46868"
+      ],
+      "sig": {
+       "c": "0111ffe1fd2893d0f11ce04f1cd35bd350aab456607eb065b9e81d1536ad8055",
+       "z": "0366f144acbb75ebc437e3cd3ef855672cbc96715982ba0f292d8bf05af92377"
+      }
+     },
+     {
+      "commitments": [
+       "e2bc3ae2461ffb68b7762f0bce93cba6892fb16b8da933fb6a1c1a1c12238d6b",
+       "d47ae9c43df4c1328a3de13c1403ca7ac54ae7b96777588c87da3381e9447210",
+       "9887b748370da9ad69671b5172af71dfdccec685299e7cd089eaebffb82da726"
+      ],
+      "pok": {
+       "c": "09e904201ae30821d5133c54095c3ef2ce337eee55faaff361d9f801f0186a15",
+       "z": "0c9b110849d2170b2557b5a007525536ac45db30ebc753858201846815a05d0b"
+      },
+      "shares": [
+       "c5243890bce6be1e4ce830067dc9b5ff7b583eae0f177b0707b909e8149583a5890179f1d6c3cb8ee3e25e98fdb3e7a8a75e618a0d19bfe6fe12d5d6fa85c7cc",
+       "e53a408dc4a7fe18aa084b61c74d95329cc6d59af1dc89b2fde103de38e52fd30c464b01eb8ca343133c7dd03606b96c2ff18b27cefe9118fe8ce382323b83cb",
+       "a38574e8f60a778bc962f4455161977e97a533ac35db3adf2678787982eed8d0cca1bba396bb6c21f1cb9f4c8b96d2f8f34c644a02a655f84276f8942b543278",
+       null
+      ],
+      "sig": {
+       "c": "09d54385663d41f25cdb49542c7d3d07214758ad86b03a8b9267271e6e68c5b8",
+       "z": "09771e3920c86c0ee7462e7006acde29067b40ab74b37a53c7ff8daace90196f"
+      }
+     }
+    ],
+    "confirms": [
+     null,
+     {
+      "sig": {
+       "c": "0ee8d928acf90f52c5e0725decd95353e11494ba3ec81cf8e6d22e184531d089",
+       "z": "010a86f3ae5b2c3801666df01923a6afa20057ad6d4196b014ae5eb288624c1c"
+      }
+     },
+     {
+      "sig": {
+       "c": "0298d17fddc2154fa6054fb764cfbf61efc0b3df2fe5997266a04062b01749ed",
+       "z": "00654c3172707073c6daf323ec24965e8861bbf5e6191109c334932e235756e7"
+      }
+     },
+     null
+    ],
+    "complaints": [
+     {
+      "by": 0,
+      "against": 2,
+      "k": "862ee5757893e07c770560b4258eef69e3814728a19834906535e6acae64f11b",
+      "proof": {
+       "c": "0f3302840c4c4c14962dbdc1afadffdd17292c311467c7940bafd7be352585a5",
+       "z": "0cd5d2e3030b147a041890c42dac0d34b305872307cd9bdaa1d2147f5d25a800"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "stage": "aborted",
+    "waiting": [],
+    "verdicts": [
+     {
+      "by": 0,
+      "against": 2,
+      "atFault": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "중단: 위원 1 이 위원 3 에게 틀린 몫을 보냄 (위원 1 의 잘못)",
+   "id": "vector-dkg-partial",
+   "secrets": [
+    "00240192bab64fc07761d85629e738338bcb9ee2ff007bccf715588469625830",
+    "fe78ac683a1a48d19316577801a05860ce754db176cb922e5aab96a9606aeaa3",
+    "6bc7dd49ea53f64ecacc586ecac0db482d26bc8e478222a6b1af1d3530dab114",
+    "82548575880fd83681a0a99bc9f2b4edc71ab1c6798b35c3988ead5bcb9fc432"
+   ],
+   "keygen": {
+    "mode": "threshold",
+    "t": 3,
+    "n": 4,
+    "ceremony": "1",
+    "keys": [
+     {
+      "e": "c00d6bb7b165d9fd035026e284cdda9fd2d2378083e8f9d535458fbe6f254646",
+      "sig": {
+       "c": "0d83c0dec9ffe281c02cec6732835db3837c26a22cc73f4663f117555adb5114",
+       "z": "09187570b6ee60415304ba11c3257cf6ff62920275d16c7e91f810699fca72c7"
+      }
+     },
+     {
+      "e": "ea4c8bce54bb2e940cd1d8acf769d5bb394f2faea663f24ab455da4875cbeb7f",
+      "sig": {
+       "c": "0d15bd3fa8138f00296c9dbecad574319a163f1e30c783e9d11a84e07cda5dd2",
+       "z": "0a665afa557913497a2ffef641cd784922fb165c5d9ec949ef6abc914cf26d01"
+      }
+     },
+     {
+      "e": "0a441757eba885bd1298d40fae568d8be7997aec293ab959dbef67a88d5fda1c",
+      "sig": {
+       "c": "05ef9a5d3c388d8fe03c1ce20c640c459c4d5df553da2e91db314d05c3f498f2",
+       "z": "0a4f7b591437bf2476fbe1f709e39b62b6d79e007f2c09dbb5baefc274dcdddd"
+      }
+     },
+     {
+      "e": "c0f8afa3995f11a8de0cad01d3fe01ea3688714996ae450012ab551ddf812c6a",
+      "sig": {
+       "c": "0664b7f1813861c85db910eefe5a16cffb1ad3c3cd01eec4d681cd3e937f6b2b",
+       "z": "0d9e123859f67c92120f047347537bc7dabb76accd10473138ebe4bd94603a9c"
+      }
+     }
+    ],
+    "deals": [
+     {
+      "commitments": [
+       "eaf26ca54691b6fd3cf4180fb8caaaf89f5b8a3c961716ef75701523d813aa75",
+       "3a14ee1e40963e67197ad87e992aec8857597f7d73c0e4e8914a88c609fb0c19",
+       "569289247cf3d8a3049925148f42ffe811030dabba8179639a57d2381db8520d"
+      ],
+      "pok": {
+       "c": "034abaa2b77b692ee978724b14672bc208b9cc4f3a380036967a18ae280d59d8",
+       "z": "07903ace85aac245cd8ea00adfe00450e1c936774a00c0accec127dba200713f"
+      },
+      "shares": [
+       null,
+       "06e2de19c475d07549877db498bc3f3c063c049ee410e9179190df75d7522deeb4313f99dbd5c325bfcbfd2b512d74e6dadc8d30440a9c9e96a89e6de3f1685b",
+       "0caabd7f7819cb57cce771273827eef45759d5f1210810ad810ed0e981dcd359c692179a4a2f030bce89d8e9cf45caa6457765dd3c6c89a9a713aa0ef205103e",
+       "f765ef8e6c5ad560486c7345297d6b8423750052fff031e0bcb9b8da951a195b27e5ff3df1c1aa8a89af5dcd66eff64f1ccb13df0c0c976ec39b1759ba5d8361"
+      ],
+      "sig": {
+       "c": "06c3f73826ccf63a24a997e2f2b1483bcadbe90eece29ea15a1365dadfb7657a",
+       "z": "04a6a06965423c1775589001d4ea3b3b854ac7e9dfb7f0eaaccfcc574a72f3af"
+      }
+     },
+     {
+      "commitments": [
+       "7a96451cd9ccf0b1edcd655bbea32d0eb12abd3eced60796124121c7c5059a2b",
+       "e2defc7ebf26b7301d9e1b7ad0ee82272e96fa37463559ba48b985bf84ed4e02",
+       "4c80dd021ee9ee72154c352091c6ee7328d286fda54027769553854133d62c5d"
+      ],
+      "pok": {
+       "c": "0d431ef0275333e457f1e7e41e46118bc685c9c5a9242637252c249b611609cc",
+       "z": "08e5be1ff14d1be5d8d372a10b0d44e8a75e149a6d1ca617400777ad84f420fd"
+      },
+      "shares": [
+       "73b9f11acdc528912af4ef8ecb1bc26195fd4da35ec28b998a17cfc49f690e97d7c87d2588dcf2b90ba43ff0a326d5fc53bfd5449c2a3ef528488907252ee641",
+       null,
+       "6b125220e92e822d07aa274acec737e8080b8758b4107039992adadcd2b2d79a8da5084d5213829dcb5e6ad2ad2b1b6e8e7d8a46b539a5b472a2c682ff925493",
+       "2f302d06deb4e128635c074814171c420e662106b411dd4d68662c6a53f80261a68764a9c20cb20153cb93e85bfef31139d693cbea6cd9f9cee24c69444a6d42"
+      ],
+      "sig": {
+       "c": "00ca89239f181c164a74920fc01dd7ef10929cd2ae9b9c7525579c7130c8c0a5",
+       "z": "02ea48ea4cb0092194ec3dedcc1c1aedd8b39fbbfc990d6bb46d9d5e0929d476"
+      }
+     },
+     {
+      "commitments": [
+       "d40b814619c88c816dd3f0781f9b2cb71aea95139178e5066b4a050676dc9401",
+       "c89e52794562497b654d7fc0b082c32259052609b9a649da5f5d00a24e7a5526",
+       "1606405cb1214eebe6ea59ca6534da5eb07cca1fe4c570a936015682ed139473"
+      ],
+      "pok": {
+       "c": "04d6a82bf92ec57d9a61edd3e678231799f6c0f9d1860f20351ae0d22a6a855e",
+       "z": "01933b0eff0467fc51f70423f16ec8d36397ab7cfa0d75f4b73ea113a9276473"
+      },
+      "shares": [
+       "79a880376403e6fec35f894e6c29762bcd8324c02b72597c9f2b28c1b0e87ea960f0146c0857e18eef9025121bd0a9a3bd4523c4b6320e040300cbedd839668b",
+       "1678664f2019b0766fad814e8310b98fad3e3cfeff9cba55ba0524b58c3bff308201ced95dd47f57e5f15b7b110d588b93fff77cc6d766b2eeffda418318240f",
+       null,
+       "db3efdee3860b4adda8ef2b62a9359c9564b564c15302fc0635eba8182cd3d97fca222da16cd93a9adb03c8de325d4de22a0a4a676041fc38f7a1b78aaf46868"
+      ],
+      "sig": {
+       "c": "0111ffe1fd2893d0f11ce04f1cd35bd350aab456607eb065b9e81d1536ad8055",
+       "z": "0366f144acbb75ebc437e3cd3ef855672cbc96715982ba0f292d8bf05af92377"
+      }
+     },
+     {
+      "commitments": [
+       "e2bc3ae2461ffb68b7762f0bce93cba6892fb16b8da933fb6a1c1a1c12238d6b",
+       "d47ae9c43df4c1328a3de13c1403ca7ac54ae7b96777588c87da3381e9447210",
+       "9887b748370da9ad69671b5172af71dfdccec685299e7cd089eaebffb82da726"
+      ],
+      "pok": {
+       "c": "09e904201ae30821d5133c54095c3ef2ce337eee55faaff361d9f801f0186a15",
+       "z": "0c9b110849d2170b2557b5a007525536ac45db30ebc753858201846815a05d0b"
+      },
+      "shares": [
+       "c5243890bce6be1e4ce830067dc9b5ff7b583eae0f177b0707b909e8149583a5890179f1d6c3cb8ee3e25e98fdb3e7a8a75e618a0d19bfe6fe12d5d6fa85c7cc",
+       "e53a408dc4a7fe18aa084b61c74d95329cc6d59af1dc89b2fde103de38e52fd30c464b01eb8ca343133c7dd03606b96c2ff18b27cefe9118fe8ce382323b83cb",
+       "a38574e8f60a778bc962f4455161977e97a533ac35db3adf2678787982eed8d0cca1bba396bb6c21f1cb9f4c8b96d2f8f34c644a02a655f84276f8942b543278",
+       null
+      ],
+      "sig": {
+       "c": "09d54385663d41f25cdb49542c7d3d07214758ad86b03a8b9267271e6e68c5b8",
+       "z": "09771e3920c86c0ee7462e7006acde29067b40ab74b37a53c7ff8daace90196f"
+      }
+     }
+    ],
+    "confirms": [
+     {
+      "sig": {
+       "c": "056f0075991500f52361f07fe8b4af36871b915a3e5a864587697baa3d3c6f80",
+       "z": "0a49979140637fa0b56e9e728340e4bbae1d85296dc2b57270e5388216cde9a5"
+      }
+     },
+     null,
+     {
+      "sig": {
+       "c": "0ece73b98e9d8c219dde9e7ca634f02dfb600cc7128c76668b814bbb9af0f879",
+       "z": "07e3c663d1bc06e5fb68507207948cee1dd3d20de0fc5d2db8c17e7a5db43bab"
+      }
+     },
+     null
+    ],
+    "complaints": [
+     {
+      "by": 3,
+      "against": 1,
+      "k": "940026f240e797e125d445f63a5b1553158f15e8b92da1594601b3d03b5f5e48",
+      "proof": {
+       "c": "0cc3adea6dba65d77575a6df056af99058dc44f31e20f436f52732f6bef742ba",
+       "z": "0dd922a360dbfc138414db62428197be7df1247f01108f243ead80c4fae80e86"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "stage": "aborted",
+    "waiting": [],
+    "verdicts": [
+     {
+      "by": 3,
+      "against": 1,
+      "atFault": 1
+     }
+    ]
+   }
+  }
+ ]
+}
