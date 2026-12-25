@@ -8,4 +8,6 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python3 verify.py vectors/board.json
+      - run: python3 verify.py vectors/board-choice.json
       - run: python3 test_tamper.py vectors/board.json
+      - run: python3 test_rounds.py vectors/rounds.json

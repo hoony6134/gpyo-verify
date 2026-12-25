@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""변조 시험: 기록의 어느 한 곳만 바꿔도 독립 검증기가 거부해야 한다."""
-import copy, json, sys
-from verify import verify, L
+"""변조 시험: 기록의 어느 한 곳만 바꿔도 독립 검증기가 거부해야 한다.
+
+순위 선택 문항에 대해서는 "증명을 지어낸 부정 표"도 만든다. 정직한 증명 절차를 그대로 따르되 허용되지 않는 값을 넣고,
+검증 코드와 체인까지 다시 맞춰서 남는 결함이 증명 하나뿐이도록 한다.
+"""
+import copy, hashlib, json, secrets, sys
+from verify import (verify, L, BASE, ZERO, Contest, H, add, ballot_ctx, check_ballot, encode, mul, negp, point, table)
 
 doc = json.load(open(sys.argv[1]))
 assert verify(doc) == doc["tally"]["counts"]
@@ -33,14 +37,143 @@ def upper(d): E(d)[0]["ballot"] = E(d)[0]["ballot"].upper()
 def other_election(d): d["election"]["id"] += "x"
 def no_revote(d): d["election"]["allowRevote"] = False
 
+# ── 순위 선택 문항 (기록의 문항 2·3: 후보 3명 2순위까지, 문항 4: 후보 4명 1순위만·기권 허용) ──
+EL = doc["election"]
+CON = [Contest(EL["id"], k, c) for k, c in enumerate(EL["contests"])]
+RANKED = [k for k, c in enumerate(CON) if c.tuples is not None]
+R1, R2, RB = RANKED[0], RANKED[1], RANKED[2]
+assert CON[R1].cells == CON[R2].cells == 9 and CON[RB].blank and CON[RB].cells == 5
+HK = ZERO
+for t in EL["trustees"]: HK = add(HK, point(t["h"]))
+HK_T = table(HK)
+hx = lambda x: format(x, "064x")
+dumps = lambda v: json.dumps(v, separators=(",", ":"))
+
+def reseal(d):
+    """검증 코드와 체인을 처음부터 다시 맞춘다 (투표함이 기록을 통째로 다시 쓴 경우)."""
+    prev = hashlib.sha256(f"gpyo/chain|{d['election']['id']}".encode()).hexdigest()
+    for en in E(d):
+        en["receipt"] = hashlib.sha256(en["ballot"].encode()).hexdigest()
+        prev = en["chainHash"] = hashlib.sha256(f"{prev}|{en['token']}|{en['revision']}|{en['receipt']}".encode()).hexdigest()
+
+def edit(d, i, f):
+    """기록 i 의 표를 고치고 다시 봉인한다. f(이 표, 다음 사람의 표)."""
+    v, other = json.loads(E(d)[i]["ballot"]), json.loads(E(d)[(i + 1) % len(E(d))]["ballot"])
+    f(v, other); E(d)[i]["ballot"] = dumps(v); reseal(d)
+
+def forged_contest(k, token, values):
+    """문항 k 의 칸에 values 를 암호화하고, 정직한 증명자의 절차로 증명을 만든다. 거짓 명제에서는 이것이 (이길 수 없는) 최선이다."""
+    base, n = CON[k].base(token), len(values)
+    rs = [secrets.randbelow(L) for _ in values]
+    cts = [(mul(BASE, r), add(mul(HK, r), mul(BASE, m))) for m, r in zip(values, rs)]
+    raw = [(encode(a), encode(b)) for a, b in cts]
+    proofs = []
+    for i, ((a, b), m, r) in enumerate(zip(cts, values, rs)):
+        real = 0 if m % L == 0 else 1  # 0 이 아니면 "1 이다" 쪽을 참인 가지로 삼는다
+        w, c, z, commits = secrets.randbelow(L), [0, 0], [0, 0], [None, None]
+        for j in (0, 1):
+            if j == real: commits[j] = (mul(BASE, w), mul(HK, w)); continue
+            c[j], z[j] = secrets.randbelow(L), secrets.randbelow(L)
+            y = add(b, negp(BASE)) if j else b
+            commits[j] = (add(mul(BASE, z[j]), negp(mul(a, c[j]))), add(mul(HK, z[j]), negp(mul(y, c[j]))))
+        total = H("range", ballot_ctx(base, raw, i), [HK, a, b, *commits[0], *commits[1]])
+        c[real] = (total - c[1 - real]) % L
+        z[real] = (w + c[real] * r) % L
+        proofs.append([[hx(c[0]), hx(c[1])], [hx(z[0]), hx(z[1])]])
+    sa, sb = ZERO, ZERO
+    for a, b in cts: sa, sb = add(sa, a), add(sb, b)
+    w, y = secrets.randbelow(L), add(sb, negp(BASE))
+    c = H("sum", ballot_ctx(base, raw, n), [BASE, HK, sa, y, mul(BASE, w), mul(HK, w)])
+    return [[[a.hex(), b.hex()] for a, b in raw], proofs, [hx(c), hx((w + c * sum(rs)) % L)]]
+
+def forge(k, values, entry=0):
+    def f(d):
+        v = json.loads(E(d)[entry]["ballot"]); v[1][k] = forged_contest(k, E(d)[entry]["token"], values)
+        E(d)[entry]["ballot"] = dumps(v); reseal(d)
+    return f
+def cells(k, **put):
+    v = [0] * CON[k].cells
+    for i, m in put.items(): v[int(i[1:])] = m
+    return v
+
+# 시험 도구의 확인: 같은 방법으로 만든 "허용되는" 표는 표의 검증을 통과한다. 다시 봉인하는 도구는 원본을 깨지 않는다.
+_d = copy.deepcopy(doc); forge(R1, cells(R1, c7=1))(_d)
+check_ballot(CON, HK, E(_d)[0]["token"], E(_d)[0]["ballot"], HK_T)
+_d = copy.deepcopy(doc); reseal(_d); assert _d == doc
+
+def swap_inside(v, o):
+    for part in (0, 1): v[1][R1][part][0], v[1][R1][part][5] = v[1][R1][part][5], v[1][R1][part][0]
+def take_cell(v, o): v[1][R1][0][2], v[1][R1][1][2] = o[1][R1][0][2], o[1][R1][1][2]
+def take_contest(v, o): v[1][R2] = o[1][R2]
+def swap_contests(v, o): v[1][R1], v[1][R2] = v[1][R2], v[1][R1]
+def move_count(d):
+    r = T(d)["counts"][R1]; i = next(i for i, n in enumerate(r) if n); r[i] -= 1; r[(i + 1) % len(r)] += 1
+def move_second(d):  # 1순위는 그대로 두고 2순위만 다른 후보로: 1순위 합계로는 드러나지 않는 조작
+    r, tu = T(d)["counts"][R2], CON[R2].tuples
+    i = next(i for i, n in enumerate(r) if n and len(tu[i]) == 2)
+    j = next(j for j, t in enumerate(tu) if len(t) == 2 and t[0] == tu[i][0] and j != i)
+    r[i] -= 1; r[j] += 1
+def drop_second(d):  # (1순위, 2순위) 표를 (1순위만) 표로
+    r, tu = T(d)["counts"][R2], CON[R2].tuples
+    i = next(i for i, n in enumerate(r) if n and len(tu[i]) == 2)
+    r[i] -= 1; r[tu.index((tu[i][0],))] += 1
+def swap_counts(d): c = T(d)["counts"]; c[R1], c[R2] = c[R2], c[R1]
+def swap_tallies(d):
+    for part in ("counts", "decryptions"): x = T(d)[part]; x[R1], x[R2] = x[R2], x[R1]
+def ranked_share(d): T(d)["decryptions"][R1][3][1] = T(d)["decryptions"][R1][4][1]
+def pop_count(d): T(d)["counts"][R1].pop()
+def pop_dec(d): T(d)["decryptions"][R1].pop(); T(d)["counts"][R1].pop()
+def conf(k, **kw):
+    def f(d):
+        c = d["election"]["contests"][k]
+        for key, val in kw.items():
+            if val is None: c.pop(key, None)
+            else: c[key] = val
+    return f
+names = lambda n: [f"후보 {i + 1}" for i in range(n)]
+
 cases = [("칸 순서 바꿈", swap_cells), ("합계 증명 변조", edit_proof), ("표 베끼기", copy_ballot), ("표 재사용", replay), ("표 삭제", drop),
          ("기록 순서 바꿈", reorder), ("결과 조작", result), ("복호화 조각 바꿈", share), ("복호화 증명 변조", share_z),
          ("서명 없는 투표권", fake_token), ("투표권 서명 변조", sig), ("검증 코드 조작", receipt), ("위원 키 증명 변조", pok),
          ("위원 키 바꿈", key), ("표에 공백 추가", space), ("표를 대문자로", upper), ("다른 선거로 옮김", other_election),
-         ("재투표 금지 선거에서 표 수정", no_revote)]
+         ("재투표 금지 선거에서 표 수정", no_revote),
+         # 순위 선택: 지어낸 증명 (뒤의 문자열은 거부 사유에 들어 있어야 하는 말: 형식이 아니라 증명에서 걸려야 한다)
+         ("순위: 조합 둘에 표시 (1순위가 둘)", forge(R1, cells(R1, c0=1, c1=1)), "합계 증명"),
+         ("순위: 같은 1순위에 2순위가 둘", forge(R1, cells(R1, c3=1, c4=1)), "합계 증명"),
+         ("순위: 한 조합에 2, 다른 조합에 −1 (합은 1)", forge(R1, cells(R1, c3=2, c5=-1)), "0/1 증명"),
+         ("순위: 한 조합에 5표", forge(R2, cells(R2, c6=5)), "0/1 증명"),
+         ("순위: 아무 조합도 고르지 않음", forge(R2, cells(R2)), "합계 증명"),
+         ("순위: 기권과 후보를 함께 표시", forge(RB, cells(RB, c0=1, c2=1)), "합계 증명"),
+         # 순위 선택: 정직한 표의 조각을 옮겨 붙이기
+         ("순위: 표 안에서 칸 둘을 증명과 함께 맞바꿈", lambda d: edit(d, 0, swap_inside), "증명"),
+         ("순위: 남의 표에서 칸 하나를 가져옴", lambda d: edit(d, 0, take_cell), "증명"),
+         ("순위: 남의 표에서 문항을 통째로 가져옴", lambda d: edit(d, 2, take_contest), "증명"),
+         ("순위: 모양이 같은 두 문항의 표를 맞바꿈", lambda d: edit(d, 3, swap_contests), "증명"),
+         # 순위 선택: 개표 결과
+         ("순위: 조합별 표 수를 옮김 (합은 그대로)", move_count, "발표된 결과"),
+         ("순위: 2순위만 다른 후보로 (1순위 합계는 그대로)", move_second, "발표된 결과"),
+         ("순위: 2순위를 지움 (1순위 합계는 그대로)", drop_second, "발표된 결과"),
+         ("순위: 두 문항의 결과를 맞바꿈", swap_counts, "발표된 결과"),
+         ("순위: 두 문항의 결과와 복호화 조각을 함께 맞바꿈", swap_tallies, "복호화 증명"),
+         ("순위: 다른 조합의 복호화 조각", ranked_share, "복호화 증명"),
+         ("순위: 조합 하나의 결과를 뺌", pop_count, "발표된 결과"),
+         ("순위: 조합 하나의 복호화 조각과 결과를 뺌", pop_dec, "칸 수"),
+         # 순위 선택: 문항 설정을 바꿔 조합의 뜻을 바꾸기
+         ("순위: 순위 수를 1로", conf(R1, depth=1), "칸 수"),
+         ("순위: 순위 수를 후보 수보다 크게", conf(R1, depth=4), "순위 선택 설정"),
+         ("순위: 기권 허용으로 바꿈", conf(R2, allowBlank=True), "칸 수"),
+         ("순위: 단일 선택으로 바꿈", conf(R1, type=None), "칸 수"),
+         ("순위: 후보를 한 명 줄임", conf(R1, options=names(2)), "칸 수"),
+         ("순위: 칸 수가 같은 단일 선택(선택지 9개)으로", conf(R1, type=None, options=names(9)), "증명"),
+         ("순위: 칸 수가 같은 다른 순위 설정(후보 9명 1순위만)으로", conf(R2, options=names(9), depth=1), "증명"),
+         ("순위: 기권 허용 4명을 후보 5명으로 (칸 수는 같음)", conf(RB, options=names(5), allowBlank=None), "증명"),
+         ("순위: 모르는 문항 유형", conf(R1, type="borda"), "모르는 유형")]
 fail = 0
-for name, f in cases:
+for name, f, *why in cases:
     d = copy.deepcopy(doc); f(d)
     try: verify(d); print("통과해 버림:", name); fail += 1
-    except Exception as e: print(f"거부 ✓ {name}: {e}")
+    except Exception as e:
+        if why and why[0] not in str(e): print(f"다른 이유로 거부됨: {name}: {e} (기대: {why[0]})"); fail += 1
+        else: print(f"거부 ✓ {name}: {e}")
+print(f"{len(cases)}가지 가운데 {len(cases) - fail}가지 거부")
 sys.exit(1 if fail else 0)
