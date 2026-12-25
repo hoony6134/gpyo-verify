@@ -6,9 +6,9 @@
 타원곡선(RFC 9496)과 RSA-PSS(RFC 8017) 검증도 여기서 직접 구현한다.
 서로 다른 언어·다른 연산 코드로 쓴 두 구현이 같은 결론을 내는지가 이 도구의 목적이다.
 
-사용: python3 verify.py board.json
+사용: python3 verify.py board.json [--json]
 """
-import hashlib, json, re, sys
+import hashlib, itertools, json, re, sys
 
 # ── ristretto255 (RFC 9496) ──
 P = 2**255 - 19
@@ -83,6 +83,22 @@ def mul(p, k):
         p = add(p, p); k >>= 1
     return r
 
+def table(p):
+    """p, 2p, 4p, … 를 미리 구해 둔다. 같은 밑(g, 선거 공개키)으로 거듭 곱할 때 두 배 연산을 아낀다."""
+    out = []
+    for _ in range(L.bit_length()):
+        out.append(p); p = add(p, p)
+    return out
+
+def mul_table(t, k):
+    k %= L; r = ZERO; i = 0
+    while k:
+        if k & 1: r = add(r, t[i])
+        k >>= 1; i += 1
+    return r
+
+BASE_T = table(BASE)
+
 # ── RSASSA-PSS 검증 (SHA-384, 솔트 48바이트) ──
 def mgf1(seed, n):
     out, i = b"", 0
@@ -132,26 +148,64 @@ def point(s):
     if not isinstance(s, str) or not HEX64.match(s): raise ValueError("점 형식")
     return decode(bytes.fromhex(s))
 
-def recommit(b1, b2, y1, y2, c, z):
-    return add(mul(b1, z), negp(mul(y1, c))), add(mul(b2, z), negp(mul(y2, c)))
+def recommit(b1, b2, y1, y2, c, z, t1=None, t2=None):
+    """A = b1^z · y1^(−c), B = b2^z · y2^(−c). t1, t2 는 b1, b2 의 미리 구한 표(있으면)."""
+    p1 = mul_table(t1, z) if t1 else mul(b1, z)
+    p2 = mul_table(t2, z) if t2 else mul(b2, z)
+    return add(p1, negp(mul(y1, c))), add(p2, negp(mul(y2, c)))
 
-def verify_eq(domain, ctx, b1, b2, y1, y2, c, z):
-    A, B = recommit(b1, b2, y1, y2, c, z)
+def verify_eq(domain, ctx, b1, b2, y1, y2, c, z, t1=None, t2=None):
+    A, B = recommit(b1, b2, y1, y2, c, z, t1, t2)
     return H(domain, ctx, [b1, b2, y1, y2, A, B]) == c
 
 def ballot_ctx(base, raw_cts, i):
     parts = [base, u32(len(raw_cts))] + [x for c in raw_cts for x in c] + [u32(i)]
     return b"".join(u32(len(p)) + p for p in parts)
 
-def check_ballot(eid, hk, n_options, token, ballot):
-    """표 문자열의 모든 증명을 확인하고 문항별 암호문 목록을 돌려준다."""
+# ── 문항의 모양 (PROTOCOL.md 3.1절) ──
+MAX_RANKED_CELLS = 256
+
+def ranked_tuples(n, depth, blank):
+    """순위 조합의 표준 순서: (기권) → 길이 1 → 길이 2 → …, 같은 길이 안에서는 사전순. 칸 번호 = 이 목록에서의 위치."""
+    if type(n) is not int or type(depth) is not int or not 1 <= depth <= n: raise ValueError("순위 선택 설정")
+    out = [()] if blank else []
+    for length in range(1, depth + 1):
+        out += itertools.permutations(range(n), length)  # 사전순으로 나온다
+        if len(out) > MAX_RANKED_CELLS: raise ValueError("순위 조합이 너무 많음")
+    return out
+
+class Contest:
+    """문항 하나: 칸 수, 순위 조합(순위 선택일 때), 증명 문맥의 바탕."""
+    def __init__(self, eid, index, c):
+        if not isinstance(c.get("options"), list) or not c["options"]: raise ValueError(f"문항 {index}: 형식")
+        self.eid, self.index, self.n, self.conf = eid, index, len(c["options"]), c
+        kind = c.get("type", "choice")
+        if kind == "choice":
+            if "depth" in c or "allowBlank" in c: raise ValueError(f"문항 {index}: 단일 선택에 순위 설정")
+            self.tuples, self.cells = None, self.n
+        elif kind == "ranked":
+            self.depth, self.blank = c.get("depth", 2), c.get("allowBlank", False)
+            if type(self.blank) is not bool: raise ValueError(f"문항 {index}: 순위 선택 설정")
+            self.tuples = ranked_tuples(self.n, self.depth, self.blank)
+            self.cells = len(self.tuples)
+        else:
+            raise ValueError(f"문항 {index}: 모르는 유형 {kind!r}")
+
+    def base(self, token):
+        if self.tuples is None: return f"gpyo/ballot|{self.eid}|{self.index}|{token}".encode()
+        return f"gpyo/ranked|{self.eid}|{self.index}|{token}|{self.n}|{self.depth}|{1 if self.blank else 0}".encode()
+
+def check_ballot(contests, hk, token, ballot, hk_t=None):
+    """표 문자열의 모든 증명을 확인하고 문항별 암호문 목록을 돌려준다. hk_t 는 table(hk) (없으면 만든다)."""
+    hk_t = hk_t or table(hk)
     v = json.loads(ballot)
     if json.dumps(v, separators=(",", ":")) != ballot: raise ValueError("표준 형태가 아님")
-    if not (isinstance(v, list) and len(v) == 2 and v[0] == 1 and len(v[1]) == len(n_options)): raise ValueError("표 형식")
+    if not (isinstance(v, list) and len(v) == 2 and v[0] == 1 and len(v[1]) == len(contests)): raise ValueError("표 형식")
     out = []
-    for k, (r, K) in enumerate(zip(v[1], n_options)):
+    for k, (r, con) in enumerate(zip(v[1], contests)):
+        K = con.cells
         if len(r) != 3 or len(r[0]) != K or len(r[1]) != K or len(r[2]) != 2: raise ValueError("칸 수")
-        base = f"gpyo/ballot|{eid}|{k}|{token}".encode()
+        base = con.base(token)
         cts = [(point(a), point(b)) for a, b in r[0]]
         raw = [(bytes.fromhex(a), bytes.fromhex(b)) for a, b in r[0]]
         for i, ((a, b), pr) in enumerate(zip(cts, r[1])):
@@ -159,21 +213,70 @@ def check_ballot(eid, hk, n_options, token, ballot):
             cs, zs = [scalar(x) for x in pr[0]], [scalar(x) for x in pr[1]]
             commits = []
             for j in (0, 1):
-                commits += recommit(BASE, hk, a, add(b, negp(mul(BASE, j))), cs[j], zs[j])
+                commits += recommit(BASE, hk, a, add(b, negp(BASE)) if j else b, cs[j], zs[j], BASE_T, hk_t)
             if H("range", ballot_ctx(base, raw, i), [hk, a, b] + commits) != sum(cs) % L:
                 raise ValueError(f"문항 {k} 칸 {i}: 0/1 증명")
         sa, sb = ZERO, ZERO
         for a, b in cts: sa, sb = add(sa, a), add(sb, b)
-        if not verify_eq("sum", ballot_ctx(base, raw, K), BASE, hk, sa, add(sb, negp(BASE)), scalar(r[2][0]), scalar(r[2][1])):
+        if not verify_eq("sum", ballot_ctx(base, raw, K), BASE, hk, sa, add(sb, negp(BASE)), scalar(r[2][0]), scalar(r[2][1]), BASE_T, hk_t):
             raise ValueError(f"문항 {k}: 합계 증명")
         out.append(cts)
     return out
 
+# ── 순위 선택의 개표: 탈락·이양 (PROTOCOL.md 8절) ──
+def ranked_rounds(n, tuples, counts, denominator="continuing", tie_break="lookback", order=None):
+    """조합별 표 수로 단계별 득표를 계산한다. 같은 입력이면 언제나 같은 결과."""
+    if denominator not in ("continuing", "valid", "counted") or tie_break not in ("lookback", "stop"): raise ValueError("개표 규칙")
+    if len(tuples) != len(counts) or any(type(x) is not int or x < 0 for x in counts): raise ValueError("조합별 표 수")
+    piles = {t: c for t, c in zip(tuples, counts) if t}  # 순위를 적은 표: 조합 → 표 수
+    blank = sum(counts) - sum(piles.values())
+    valid = sum(piles.values())
+    res = {"status": None, "winner": None, "tied": [], "blank": blank, "valid": valid, "rounds": []}
+    gone = set()
+    while True:
+        votes = {o: 0 for o in range(n) if o not in gone}
+        for t, c in piles.items():
+            for o in t:  # 남은 후보 가운데 가장 앞 순위에게 간다
+                if o in votes: votes[o] += c; break
+        continuing = sum(votes.values())
+        den = {"continuing": continuing, "valid": valid, "counted": valid + blank}[denominator]
+        rnd = {"tallies": [votes.get(o) for o in range(n)], "exhausted": valid - continuing, "denominator": den, "eliminated": None}
+        res["rounds"].append(rnd)
+        top = max(votes.values())
+        if 2 * top > den:
+            res["status"], res["winner"] = "elected", min(o for o in votes if votes[o] == top)
+            return res
+        if len(votes) == 1 or continuing == 0:
+            res["status"] = "no-majority"; return res
+        low = sorted(o for o in votes if votes[o] == min(votes.values()))
+        if len(low) > 1 and tie_break == "lookback":
+            for past in reversed(res["rounds"][:-1]):  # 바로 앞 단계부터 거슬러 올라가며 더 적게 얻은 후보만 남긴다
+                if len(low) == 1: break
+                least = min(past["tallies"][o] for o in low)
+                low = [o for o in low if past["tallies"][o] == least]
+            if len(low) == 1: rnd["tie"] = "lookback"
+        if len(low) > 1 and order:
+            drawn = [o for o in order if o in low]
+            if drawn: low, rnd["tie"] = drawn[:1], "order"
+        if len(low) > 1:
+            res["status"], res["tied"] = "tie", low
+            return res
+        rnd["eliminated"] = low[0]; gone.add(low[0])
+
+def ranked_results(election, counts, order=None):
+    """순위 선택 문항마다 {문항 번호: 개표 결과}. 규칙은 문항 설정(denominator, tieBreak)을 따른다."""
+    out = {}
+    for k, c in enumerate(election["contests"]):
+        con = Contest(election["id"], k, c)
+        if con.tuples is not None:
+            out[k] = ranked_rounds(con.n, con.tuples, counts[k], c.get("denominator") or "continuing", c.get("tieBreak") or "lookback", order)
+    return out
+
 def verify(doc):
-    """검증에 성공하면 [문항][선택지] 득표를 돌려주고, 하나라도 틀리면 예외를 던진다."""
+    """검증에 성공하면 [문항][칸] 득표를 돌려주고, 하나라도 틀리면 예외를 던진다. 순위 선택 문항의 칸은 순위 조합이다."""
     if doc.get("format") != "gpyo-board/v1": raise ValueError("형식")
     e = doc["election"]; eid = e["id"]
-    n_options = [len(c["options"]) for c in e["contests"]]
+    contests = [Contest(eid, k, c) for k, c in enumerate(e["contests"])]
     rsa_n, rsa_e = int(e["issuerKey"]["n"], 16), int(e["issuerKey"]["e"], 16)
     # 1. 개표 위원 키
     hs = []
@@ -185,6 +288,7 @@ def verify(doc):
     if not hs: raise ValueError("개표 위원이 없음")
     hk = ZERO
     for h in hs: hk = add(hk, h)
+    hk_t = table(hk)
     # 2. 기록: 투표권 서명, revision, 표의 증명, 검증 코드, 체인
     last, prev = {}, sha256(f"gpyo/chain|{eid}".encode())
     for i, en in enumerate(doc["entries"]):
@@ -195,7 +299,7 @@ def verify(doc):
         want = last[tok][0] + 1 if tok in last else 0
         if type(en["revision"]) is not int or en["revision"] != want: raise ValueError(f"기록 {i}: 투표권 중복 또는 revision 오류")
         if tok in last and not e["allowRevote"]: raise ValueError(f"기록 {i}: 재투표가 허용되지 않은 선거")
-        cts = check_ballot(eid, hk, n_options, tok, en["ballot"])
+        cts = check_ballot(contests, hk, tok, en["ballot"], hk_t)
         if sha256(en["ballot"].encode()) != en["receipt"]: raise ValueError(f"기록 {i}: 검증 코드")
         prev = sha256(f"{prev}|{tok}|{en['revision']}|{en['receipt']}".encode())
         if prev != en["chainHash"]: raise ValueError(f"기록 {i}: 체인")
@@ -203,10 +307,15 @@ def verify(doc):
     counted = [v[1] for v in last.values()]
     # 3. 개표
     if not doc.get("tally"): raise ValueError("아직 개표되지 않음")
+    if len(doc["tally"]["decryptions"]) != len(contests): raise ValueError("문항 수")
+    dlog, acc = {}, ZERO  # g^m 의 인코딩 → m. 칸마다 다시 세지 않도록 한 번만 만든다
+    for m in range(len(counted) + 1):
+        dlog[encode(acc)] = m; acc = add(acc, BASE)
     counts = []
-    for k, K in enumerate(n_options):
+    for k, con in enumerate(contests):
         row = []
-        for o in range(K):
+        if len(doc["tally"]["decryptions"][k]) != con.cells: raise ValueError(f"문항 {k}: 칸 수")
+        for o in range(con.cells):
             a, b = ZERO, ZERO
             for cts in counted: a, b = add(a, cts[k][o][0]), add(b, cts[k][o][1])
             shares = doc["tally"]["decryptions"][k][o]
@@ -214,13 +323,11 @@ def verify(doc):
             dsum = ZERO
             for t, s in enumerate(shares):
                 d = point(s["d"])
-                if not verify_eq("dec", f"gpyo/dec|{eid}|{k}|{o}|{t}".encode(), BASE, a, hs[t], d, scalar(s["proof"]["c"]), scalar(s["proof"]["z"])):
+                if not verify_eq("dec", f"gpyo/dec|{eid}|{k}|{o}|{t}".encode(), BASE, a, hs[t], d, scalar(s["proof"]["c"]), scalar(s["proof"]["z"]), BASE_T):
                     raise ValueError(f"문항 {k} 선택지 {o} 위원 {t}: 복호화 증명")
                 dsum = add(dsum, d)
-            gm, acc, m = add(b, negp(dsum)), ZERO, 0
-            while not eq(acc, gm):
-                acc, m = add(acc, BASE), m + 1
-                if m > len(counted): raise ValueError(f"문항 {k} 선택지 {o}: 합계가 표 수를 넘음")
+            m = dlog.get(encode(add(b, negp(dsum))))
+            if m is None: raise ValueError(f"문항 {k} 선택지 {o}: 합계가 표 수를 넘음")
             row.append(m)
         if sum(row) != len(counted): raise ValueError(f"문항 {k}: 득표 합 ≠ 표 수")
         counts.append(row)
@@ -231,8 +338,22 @@ if __name__ == "__main__":
     try:
         doc = json.load(open(sys.argv[1]))
         r = verify(doc)
+        ranked = ranked_results(doc["election"], r)
+        if "--json" in sys.argv[2:]:
+            print(json.dumps({"counts": r, "ranked": ranked}, ensure_ascii=False)); sys.exit(0)
         print(f"검증 성공: 기록 {len(doc['entries'])}건")
-        for c, row in zip(doc["election"]["contests"], r):
-            print(" ", c.get("title", ""), dict(zip(c["options"], row)))
+        for k, (c, row) in enumerate(zip(doc["election"]["contests"], r)):
+            if k not in ranked:
+                print(" ", c.get("title", ""), dict(zip(c["options"], row))); continue
+            name, res = c["options"], ranked[k]
+            print(" ", c.get("title", ""), "(순위 선택)")
+            for t, cnt in zip(Contest(doc["election"]["id"], k, c).tuples, row):
+                if cnt: print("     ", " > ".join(name[o] for o in t) or "(기권)", cnt)
+            for i, rd in enumerate(res["rounds"]):
+                line = ", ".join(f"{name[o]} {v}" for o, v in enumerate(rd["tallies"]) if v is not None)
+                tail = f" → 탈락: {name[rd['eliminated']]}" + (f" (동률, {rd['tie']})" if "tie" in rd else "") if rd["eliminated"] is not None else ""
+                print(f"    {i + 1}단계: {line} | 기권 처리 {rd['exhausted']} | 분모 {rd['denominator']}{tail}")
+            print("    결과:", {"elected": "당선 " + (name[res["winner"]] if res["winner"] is not None else ""), "no-majority": "과반 득표자 없음",
+                              "tie": "최저 득표 동률 — 선거관리 기구의 결정 필요: " + ", ".join(name[o] for o in res["tied"])}[res["status"]])
     except Exception as ex:
         print("검증 실패:", ex); sys.exit(1)
