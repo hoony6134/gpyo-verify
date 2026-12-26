@@ -10,7 +10,7 @@
 사용: python3 test_tamper.py vectors/board.json
       python3 test_tamper.py vectors/board-threshold.json vectors/dkg.json
 """
-import copy, hashlib, json, secrets, sys
+import copy, hashlib, json, re, secrets, sys
 from verify import (verify, L, BASE, ZERO, Contest, H, add, ballot_ctx, ceremony, check_ballot, election_key, encode, mul, negp, point, table)
 
 doc = json.load(open(sys.argv[1]))
@@ -164,6 +164,60 @@ def newline(*path):
     return f
 names = lambda n: [f"후보 {i + 1}" for i in range(n)]
 
+# ── 표기와 자료형 (규약 3절·5절·9.1절): 값은 같게 읽히지만 정해진 표기·자료형이 아닌 기록 ──
+# 파이썬에서 True == 1, 1.0 == 1 이고, 객체를 풀면 항목 이름이 나오고, bytes.fromhex 는 대문자와 공백을 받는다.
+# 값만 견주면 이런 기록이 통과해 같은 표가 여러 검증 코드를 갖거나, 자바스크립트 구현과 판정이 갈린다.
+def reshape(f):
+    """기록 0 의 표 문자열을 고치고 다시 봉인한다. 암호문과 증명의 값은 그대로다."""
+    def g(d): E(d)[0]["ballot"] = f(E(d)[0]["ballot"]); reseal(d)
+    return g
+PAIR = r'\["([0-9a-f]{64})","([0-9a-f]{64})"\]'
+def put(path, value):
+    """path 로 찾아간 자리의 값을 바꾼다. value 가 함수면 원래 값에 적용한다."""
+    def f(d):
+        o = d
+        for k in path[:-1]: o = o[k]
+        o[path[-1]] = value(o[path[-1]]) if callable(value) else value
+    return f
+EL_, TA_ = ("election",), ("tally",)
+spell_cases = [
+    ("표기: 표 맨 앞의 1 을 true 로", reshape(lambda b: "[true," + b[3:]), "표 형식"),
+    ("표기: 표 맨 앞의 1 을 1.0 으로", reshape(lambda b: "[1.0," + b[3:]), "표 형식"),
+    ("표기: 암호문 쌍을 객체로", reshape(lambda b: re.sub(PAIR, r'{"\1":0,"\2":0}', b, count=1)), "표 형식"),
+    ("표기: 범위 증명의 도전값 쌍을 객체로", reshape(lambda b: re.sub(r"\[\[" + PAIR + ",", r'[[{"\1":0,"\2":0},', b, count=1)), "표 형식"),
+    ("표기: 표의 문항을 객체로", reshape(lambda b: dumps([1, dict(enumerate(json.loads(b)[1]))])), "표 형식"),
+    ("표기: 표가 문자열이 아님", put(("entries", 0, "ballot"), json.loads), "형식"),
+    ("표기: 서명 끝에 줄바꿈", put(("entries", 2, "signature"), lambda s: s + "\n"), "투표권 서명의 형식"),
+    ("표기: 서명을 대문자로", put(("entries", 2, "signature"), str.upper), "투표권 서명의 형식"),
+    ("표기: 서명의 바이트 사이에 공백", put(("entries", 2, "signature"), lambda s: " ".join(s[i:i + 2] for i in range(0, len(s), 2))), "투표권 서명의 형식"),
+    ("표기: 발표된 득표를 실수로 (5.0)", put(TA_ + ("counts", 0, 0), float), "발표된 결과의 형식"),
+    ("표기: 발표된 득표를 문자열로", put(TA_ + ("counts", 0, 0), str), "발표된 결과의 형식"),
+    ("표기: 발표된 득표가 배열이 아님", put(TA_ + ("counts",), lambda c: dict(enumerate(c))), "발표된 결과의 형식"),
+    ("표기: 선거 id 가 null", put(EL_ + ("id",), None), "선거 id"),
+    ("표기: 선거 id 를 배열로", put(EL_ + ("id",), lambda i: [i]), "선거 id"),
+    ("표기: 선거 id 가 빈 문자열", put(EL_ + ("id",), ""), "선거 id"),
+    ("표기: allowRevote 를 [] 로", put(EL_ + ("allowRevote",), []), "allowRevote"),
+    ("표기: allowRevote 를 1 로", put(EL_ + ("allowRevote",), 1), "allowRevote"),
+    ("표기: allowRevote 를 문자열로", put(EL_ + ("allowRevote",), "true"), "allowRevote"),
+    ("표기: 선거 제목을 수로", put(EL_ + ("title",), 5), "선거 제목"),
+    ("표기: 문항 제목을 배열로", put(EL_ + ("contests", 0, "title"), ["x"]), "문항 0: 형식"),
+    ("표기: 선택지 이름을 배열로", put(EL_ + ("contests", 0, "options", 0), lambda o: [o]), "문항 0: 형식"),
+    ("표기: 선택지 이름을 수로", put(EL_ + ("contests", 1, "options", 1), 2), "문항 1: 형식"),
+    ("표기: 선거 제목에 짝 없는 대리 문자", put(EL_ + ("title",), "제목\ud800"), "표준형"),
+    ("표기: 설정에 정수가 아닌 수", lambda d: d["election"].update(weight=1.5), "표준형"),
+    ("표기: 설정에 영숫자·밑줄이 아닌 항목 이름", lambda d: d["election"].update({"메모": "x"}), "표준형"),
+    ("표기: 복호화 조각 끝에 남는 줄", lambda d: T(d)["decryptions"].append(None), "문항 수"),
+    ("표기: 복호화 조각을 객체로", put(TA_ + ("decryptions",), lambda x: dict(enumerate(x))), "문항 수"),
+    ("표기: 문항 안에 남는 칸", lambda d: T(d)["decryptions"][0].append(T(d)["decryptions"][0][0]), "칸 수"),
+    ("표기: 한 칸의 조각을 객체로", put(TA_ + ("decryptions", 0, 0), lambda x: dict(enumerate(x))), "조각 수"),
+    ("표기: 조각이 객체가 아님", put(TA_ + ("decryptions", 0, 0, 0), lambda s: [s["d"], s["proof"]]), "조각의 형식"),
+    ("표기: 개표 기록을 배열로", put(TA_, lambda t: [t]), "개표 기록의 형식"),
+    ("표기: 기록을 객체로", put(("entries",), lambda x: dict(enumerate(x))), "기록의 형식"),
+    ("표기: 검증 코드를 배열로", put(("entries", 3, "receipt"), lambda r: [r]), "기록 3: 형식"),
+    ("표기: 위원 키 기록이 객체가 아님", (lambda d: None) if "keygen" in doc["election"] else put(EL_ + ("trustees", 0), lambda t: [t["h"], t["pok"]]), None if "keygen" in doc["election"] else "키 기록의 형식"),
+]
+spell_cases = [c for c in spell_cases if c[2] is not None]
+
 cases = [("칸 순서 바꿈", swap_cells), ("합계 증명 변조", edit_proof), ("표 베끼기", copy_ballot), ("표 재사용", replay), ("표 삭제", drop),
          ("기록 순서 바꿈", reorder), ("결과 조작", result), ("복호화 조각 바꿈", share), ("복호화 증명 변조", share_z),
          ("서명 없는 투표권", fake_token), ("투표권 서명 변조", sig), ("검증 코드 조작", receipt), ("위원 키 증명 변조", pok),
@@ -216,7 +270,7 @@ cases = [("칸 순서 바꿈", swap_cells), ("합계 증명 변조", edit_proof)
          ("발급 키: 1024비트 n", issuer(n=lambda n: n[:255] + "1"), "발급 공개키"),
          ("발급 키: 8192비트를 넘는 n", issuer(n=lambda n: n * 9), "발급 공개키"),
          ("발급 키: n 이 문자열이 아님", issuer(n=lambda n: int(n, 16)), "발급 공개키"),
-         ("발급 키: 없음", lambda d: d["election"].pop("issuerKey"), "발급 공개키")]
+         ("발급 키: 없음", lambda d: d["election"].pop("issuerKey"), "발급 공개키")] + spell_cases
 if THRESHOLD:
     from tamper_threshold import threshold_cases
     cases += threshold_cases(doc, json.load(open(sys.argv[2])), dict(HK=HK, HS=HS, NEED=NEED, TAG=TAG, CON=CON, R1=R1, reseal=reseal, forged_contest=forged_contest, cells=cells))

@@ -142,6 +142,22 @@ def pss_verify(n, e, msg, sig):
 u32 = lambda n: n.to_bytes(4, "big")
 sha256 = lambda b: hashlib.sha256(b).hexdigest()
 HEX64 = re.compile(r"[0-9a-f]{64}")  # 언제나 fullmatch 로 쓴다 ($ 는 줄바꿈 앞에서도 맞는다)
+HEXEVEN = re.compile(r"(?:[0-9a-f]{2})+")  # 바이트열의 16진: 소문자, 짝수 자리. bytes.fromhex 는 대문자와 공백도 받으므로 먼저 이것으로 본다
+
+def _no_constant(name):
+    raise ValueError(f"표준 JSON 이 아님: {name}")
+
+def loads(text):
+    """JSON 글을 읽는다. 표준 밖의 상수(NaN, Infinity)는 거부한다: 파이썬의 json 은 받지만 다른 구현은 읽지 못한다."""
+    return json.loads(text, parse_constant=_no_constant)
+
+def load(path):
+    """파일을 로캘과 무관하게 UTF-8 로 읽는다 (한국어 윈도우의 기본 인코딩은 UTF-8 이 아니다)."""
+    with open(path, encoding="utf-8") as f: return loads(f.read())
+
+def clean(s):
+    """출력에 넣는 제목·이름. 줄바꿈, 터미널 제어 문자, 글자 방향을 바꾸는 문자처럼 화면에 없는 줄을 지어낼 수 있는 글자는 \\uXXXX 로 적는다."""
+    return "".join(ch if ch.isprintable() else (f"\\u{ord(ch):04x}" if ord(ch) < 0x10000 else f"\\U{ord(ch):08x}") for ch in s)
 
 def H(domain, ctx, elems):
     h = hashlib.sha512()
@@ -193,7 +209,8 @@ def ranked_tuples(n, depth, blank):
 class Contest:
     """문항 하나: 칸 수, 순위 조합(순위 선택일 때), 증명 문맥의 바탕. tag 는 키 꼬리표(전원 방식이면 빈 문자열)."""
     def __init__(self, eid, index, c, tag=""):
-        if not isinstance(c.get("options"), list) or not c["options"]: raise ValueError(f"문항 {index}: 형식")
+        if type(c) is not dict or type(c.get("options")) is not list or not c["options"] or not all(type(o) is str for o in c["options"]): raise ValueError(f"문항 {index}: 형식")
+        if "title" in c and type(c["title"]) is not str: raise ValueError(f"문항 {index}: 형식")
         self.eid, self.index, self.n, self.conf, self.tag = eid, index, len(c["options"]), c, tag
         kind = c.get("type", "choice")
         if kind == "choice":
@@ -211,12 +228,23 @@ class Contest:
         if self.tuples is None: return f"gpyo/ballot|{self.eid}|{self.index}|{token}{self.tag}".encode()
         return f"gpyo/ranked|{self.eid}|{self.index}|{token}|{self.n}|{self.depth}|{1 if self.blank else 0}{self.tag}".encode()
 
+def ballot_shape(v):
+    """표의 모양 (규약 3절): [1, [ [ [[a, b], …], [ [[c0, c1], [z0, z1]], … ], [c, z] ], … ]].
+
+    자료형까지 본다. 파이썬에서 True == 1, 1.0 == 1 이고 객체를 풀면 항목 이름이 나오므로, 값만 견주면 같은 표가 여러 문자열(= 여러 검증 코드)로 통과한다.
+    """
+    lst = lambda x, n=None: type(x) is list and (n is None or len(x) == n)
+    strs = lambda x: lst(x, 2) and type(x[0]) is str and type(x[1]) is str
+    return (lst(v, 2) and type(v[0]) is int and v[0] == 1 and lst(v[1]) and
+            all(lst(r, 3) and lst(r[0]) and all(strs(c) for c in r[0]) and lst(r[1]) and all(lst(p, 2) and strs(p[0]) and strs(p[1]) for p in r[1]) and strs(r[2]) for r in v[1]))
+
 def check_ballot(contests, hk, token, ballot, hk_t=None):
     """표 문자열의 모든 증명을 확인하고 문항별 암호문 목록을 돌려준다. hk_t 는 table(hk) (없으면 만든다)."""
     hk_t = hk_t or table(hk)
-    v = json.loads(ballot)
+    if type(ballot) is not str: raise ValueError("표 형식")
+    v = loads(ballot)
     if json.dumps(v, separators=(",", ":")) != ballot: raise ValueError("표준 형태가 아님")
-    if not (isinstance(v, list) and len(v) == 2 and v[0] == 1 and len(v[1]) == len(contests)): raise ValueError("표 형식")
+    if not ballot_shape(v) or len(v[1]) != len(contests): raise ValueError("표 형식")
     out = []
     for k, (r, con) in enumerate(zip(v[1], contests)):
         K = con.cells
@@ -422,8 +450,10 @@ def election_key(e):
         if st["stage"] != "complete": raise ValueError(f"키 생성 의식이 끝나지 않음 ({st['stage']} 단계, 기다리는 위원 {st['waiting']})")
         return st["h"], st["hs"], st["t"], f"|threshold|{st['t']}|{st['n']}|{st['r2']}"
     hs = []
-    for i, t in enumerate(e.get("trustees") or []):
-        h, c, z = point(t["h"]), scalar(t["pok"]["c"]), scalar(t["pok"]["z"])
+    if type(e.get("trustees")) is not list: raise ValueError("개표 위원이 없음")
+    for i, t in enumerate(e["trustees"]):
+        if type(t) is not dict or type(t.get("pok")) is not dict: raise ValueError(f"위원 {i}: 키 기록의 형식")
+        h, c, z = point(t.get("h")), scalar(t["pok"].get("c")), scalar(t["pok"].get("z"))
         A = add(mul(BASE, z), negp(mul(h, c)))
         if eq(h, ZERO) or H("pok", f"gpyo/trustee|{eid}|{i}".encode(), [h, A]) != c: raise ValueError(f"위원 {i} 키 증명")
         hs.append(h)
@@ -476,27 +506,45 @@ def issuer_key_fingerprint(e):
     issuer_key(e)
     return sha256(f"gpyo/issuer|{e['issuerKey']['n']}|{e['issuerKey']['e']}".encode())
 
+def check_election(e):
+    """선거 설정의 모양 (규약 5절). 자료형까지 본다: 두 구현의 판정이 갈리지 않게 하고, 출력에 쓰는 제목·이름이 문자열임을 보장한다."""
+    if type(e) is not dict: raise ValueError("선거 설정의 형식")
+    if type(e.get("id")) is not str or not e["id"]: raise ValueError("선거 id 는 빈 문자열이 아닌 문자열이어야 함")
+    try: e["id"].encode()
+    except UnicodeEncodeError: raise ValueError("선거 id: 올바른 유니코드가 아닌 문자열") from None
+    if type(e.get("allowRevote")) is not bool: raise ValueError("allowRevote 는 true 또는 false 여야 함")
+    if "title" in e and type(e["title"]) is not str: raise ValueError("선거 제목의 형식")
+    if type(e.get("contests")) is not list or not e["contests"]: raise ValueError("문항이 없음")
+    for k, c in enumerate(e["contests"]):
+        if type(c) is not dict or type(c.get("options")) is not list or not c["options"] or not all(type(o) is str for o in c["options"]) or ("title" in c and type(c["title"]) is not str):
+            raise ValueError(f"문항 {k}: 형식")
+
 def check_entries(doc):
     """검증 순서 1~3: 위원 키와 발급 키, 기록마다 투표권 서명·revision·표의 증명·검증 코드·체인. 틀리면 예외.
 
     돌려주는 것은 개표 확인(check_tally)과 출력에 쓰는 값: 문항, 키, 토큰마다 마지막 기록, 체인의 머리.
     """
-    if doc.get("format") != "gpyo-board/v1": raise ValueError("형식")
-    e = doc["election"]; eid = e["id"]
+    if type(doc) is not dict or doc.get("format") != "gpyo-board/v1": raise ValueError("형식")
+    e = doc.get("election")
+    check_election(e); eid = e["id"]
+    if type(doc.get("entries")) is not list: raise ValueError("기록의 형식")
     rsa_n, rsa_e = issuer_key(e)
     # 1. 개표 위원 키 (문턱 방식이면 키 생성 의식 전체). threshold 는 복호화에 필요한 위원 수이고 전원 방식이면 None
     hk, hs, threshold, tag = election_key(e)
+    canonical(e)  # 표준형으로 적을 수 없는 설정(정수가 아닌 수, 올바른 유니코드가 아닌 문자열, 영숫자·밑줄이 아닌 항목 이름)은 거부한다: 지문을 낼 수 없다
     contests = [Contest(eid, k, c, tag) for k, c in enumerate(e["contests"])]
     hk_t = table(hk)
     # 2. 기록: 투표권 서명, revision, 표의 증명, 검증 코드, 체인
     last, prev = {}, sha256(f"gpyo/chain|{eid}{tag}".encode())
     for i, en in enumerate(doc["entries"]):
+        if type(en) is not dict or not all(type(en.get(x)) is str for x in ("token", "signature", "ballot", "receipt", "chainHash")): raise ValueError(f"기록 {i}: 형식")
         tok = en["token"]
         if not HEX64.fullmatch(tok): raise ValueError(f"기록 {i}: 투표권 형식")
+        if not HEXEVEN.fullmatch(en["signature"]): raise ValueError(f"기록 {i}: 투표권 서명의 형식")
         if not pss_verify(rsa_n, rsa_e, f"gpyo/token|{eid}|{tok}".encode(), bytes.fromhex(en["signature"])):
             raise ValueError(f"기록 {i}: 투표권 서명")
         want = last[tok][0] + 1 if tok in last else 0
-        if type(en["revision"]) is not int or en["revision"] != want: raise ValueError(f"기록 {i}: 투표권 중복 또는 revision 오류")
+        if type(en.get("revision")) is not int or en["revision"] != want: raise ValueError(f"기록 {i}: 투표권 중복 또는 revision 오류")
         if tok in last and not e["allowRevote"]: raise ValueError(f"기록 {i}: 재투표가 허용되지 않은 선거")
         cts = check_ballot(contests, hk, tok, en["ballot"], hk_t)
         if sha256(en["ballot"].encode()) != en["receipt"]: raise ValueError(f"기록 {i}: 검증 코드")
@@ -511,7 +559,9 @@ def check_tally(doc, st):
     counted = [v[1] for v in st["last"].values()]
     # 3. 개표
     if not doc.get("tally"): raise ValueError("아직 개표되지 않음 (기록만 확인하려면 --entries-only)")
-    if len(doc["tally"]["decryptions"]) != len(contests): raise ValueError("문항 수")
+    if type(doc["tally"]) is not dict: raise ValueError("개표 기록의 형식")
+    dec = doc["tally"].get("decryptions")
+    if type(dec) is not list or len(dec) != len(contests): raise ValueError("문항 수")
     if threshold is None:
         # 전원 방식: 위원 전원의 조각을 그대로 곱한다
         if "trustees" in doc["tally"]: raise ValueError("위원 목록: 전원 방식의 개표에는 적지 않음")
@@ -529,16 +579,17 @@ def check_tally(doc, st):
     counts = []
     for k, con in enumerate(contests):
         row = []
-        if len(doc["tally"]["decryptions"][k]) != con.cells: raise ValueError(f"문항 {k}: 칸 수")
+        if type(dec[k]) is not list or len(dec[k]) != con.cells: raise ValueError(f"문항 {k}: 칸 수")
         for o in range(con.cells):
             a, b = ZERO, ZERO
             for cts in counted: a, b = add(a, cts[k][o][0]), add(b, cts[k][o][1])
-            shares = doc["tally"]["decryptions"][k][o]
-            if len(shares) != len(who): raise ValueError("조각 수")
+            shares = dec[k][o]
+            if type(shares) is not list or len(shares) != len(who): raise ValueError("조각 수")
             dsum = ZERO
             for pos, (t, s) in enumerate(zip(who, shares)):
-                d = point(s["d"])
-                if not verify_eq("dec", f"gpyo/dec|{eid}|{k}|{o}|{t}{tag}".encode(), BASE, a, hs[t], d, scalar(s["proof"]["c"]), scalar(s["proof"]["z"]), BASE_T):
+                if type(s) is not dict or type(s.get("proof")) is not dict: raise ValueError(f"문항 {k} 선택지 {o} 위원 {t}: 조각의 형식")
+                d = point(s.get("d"))
+                if not verify_eq("dec", f"gpyo/dec|{eid}|{k}|{o}|{t}{tag}".encode(), BASE, a, hs[t], d, scalar(s["proof"].get("c")), scalar(s["proof"].get("z")), BASE_T):
                     raise ValueError(f"문항 {k} 선택지 {o} 위원 {t}: 복호화 증명")
                 dsum = add(dsum, d if weights is None else mul(d, weights[pos]))
             m = dlog.get(encode(add(b, negp(dsum))))
@@ -546,7 +597,10 @@ def check_tally(doc, st):
             row.append(m)
         if sum(row) != len(counted): raise ValueError(f"문항 {k}: 득표 합 ≠ 표 수")
         counts.append(row)
-    if counts != doc["tally"]["counts"]: raise ValueError(f"발표된 결과 {doc['tally']['counts']} ≠ 다시 계산한 결과 {counts}")
+    # 발표된 득표는 정수여야 한다. 값만 견주면 5.0 이나 true 도 5, 1 과 같다고 나온다 (규약 9.1절의 정수 표기)
+    pub = doc["tally"].get("counts")
+    if type(pub) is not list or not all(type(r) is list and all(type(x) is int for x in r) for r in pub): raise ValueError("발표된 결과의 형식: 득표는 정수의 배열이어야 함")
+    if counts != pub: raise ValueError(f"발표된 결과 {pub} ≠ 다시 계산한 결과 {counts}")
     return counts
 
 def verify(doc):
@@ -591,27 +645,26 @@ def audit(rec):
     if not isinstance(rec, dict) or rec.get("format") != "gpyo-audit/v1": raise ValueError("형식 (gpyo-audit/v1 이 아님)")
     if set(rec) != {"format", "election", "ballot", "choices", "opening"}: raise ValueError("감사 기록의 항목")
     e, ballot, choices, opening = rec["election"], rec["ballot"], rec["choices"], rec["opening"]
-    if not isinstance(e, dict) or not isinstance(e.get("id"), str) or not isinstance(e.get("contests"), list): raise ValueError("선거 설정의 형식")
+    check_election(e)
     hk, _hs, _need, tag = election_key(e)  # 위원 키 증명(문턱 방식이면 키 생성 의식 전체)을 확인하고 선거 공개키를 구한다
     contests = [Contest(e["id"], k, c, tag) for k, c in enumerate(e["contests"])]
-    if not isinstance(ballot, str): raise ValueError("표 형식")
-    v = json.loads(ballot)
+    if type(ballot) is not str: raise ValueError("표 형식")
+    v = loads(ballot)
     if json.dumps(v, separators=(",", ":")) != ballot: raise ValueError("표준 형태가 아님")
-    if not (type(v) is list and len(v) == 2 and type(v[0]) is int and v[0] == 1 and type(v[1]) is list and len(v[1]) == len(contests)): raise ValueError("표 형식")
+    if not ballot_shape(v) or len(v[1]) != len(contests): raise ValueError("표 형식")
     if type(choices) is not list or type(opening) is not list or len(choices) != len(contests) or len(opening) != len(contests): raise ValueError("문항 수")
     hk_t, shown = table(hk), []
     for k, con in enumerate(contests):
         ch, names = choices[k], e["contests"][k]["options"]
         if con.tuples is None:
             if type(ch) is not int or not 0 <= ch < con.cells: raise ValueError(f"문항 {k}: 선택이 범위를 벗어남")
-            cell, label = ch, str(names[ch])
+            cell, label = ch, names[ch]
         else:
             if type(ch) is not list or not all(type(o) is int for o in ch) or tuple(ch) not in con.tuples: raise ValueError(f"문항 {k}: 허용되지 않는 순위 조합")
             cell, label = con.tuples.index(tuple(ch)), " > ".join(f"{i + 1}순위 {names[o]}" for i, o in enumerate(ch)) or "(기권)"
         part, rs = v[1][k], opening[k]
-        if type(part) is not list or len(part) != 3 or type(part[0]) is not list or len(part[0]) != con.cells or type(rs) is not list or len(rs) != con.cells: raise ValueError(f"문항 {k}: 칸 수")
+        if len(part[0]) != con.cells or type(rs) is not list or len(rs) != con.cells: raise ValueError(f"문항 {k}: 칸 수")
         for i, (pair, r) in enumerate(zip(part[0], rs)):
-            if type(pair) is not list or len(pair) != 2: raise ValueError(f"문항 {k} 칸 {i}: 암호문 형식")
             a, b, r = point(pair[0]), point(pair[1]), scalar(r)
             want_b = mul_table(hk_t, r)
             if i == cell: want_b = add(want_b, BASE)
@@ -677,14 +730,14 @@ def parse_args(argv):
 
 def run_audit(o):
     """감사 기록을 확인하고 (종료 코드, 출력할 줄들)을 돌려준다."""
-    res = audit(json.load(open(o["file"])))
+    res = audit(load(o["file"]))
     names = {"fingerprint": "선거 지문", "electionKey": "선거 공개키", "receipt": "열어 본 표의 검증 코드"}
     diff = [f"{names[k]}: 기대 {want}, 이 기록 {res[k]}" for k, want in o["expect"].items() if want != res[k]]
     if diff: raise ValueError("기대한 값과 다름 — " + "; ".join(diff))
     if o["json"]: return 0, [json.dumps({"audit": True, **res, "compared": sorted(o["expect"])}, ensure_ascii=False)]
     same = lambda key: "  ← 기대한 값과 같음" if key in o["expect"] else ""
     lines = ["감사 성공: 이 표는 아래 선택을 담고 있음. 화면에서 고른 것과 같은지 직접 견주세요 (기록의 선택은 브라우저가 적은 것입니다)."]
-    lines += [f"  문항 {c['contest'] + 1}{' ' + c['title'] if c['title'] else ''}{' (순위 선택)' if c['ranked'] else ''}: {c['label']}" for c in res["choices"]]
+    lines += [f"  문항 {c['contest'] + 1}{' ' + clean(c['title']) if c['title'] else ''}{' (순위 선택)' if c['ranked'] else ''}: {clean(c['label'])}" for c in res["choices"]]
     lines += [f"  열어 본 표의 검증 코드: {res['receipt']}{same('receipt')}",
               "    열어 보기를 고르기 전에 화면에 나온 검증 코드와 같아야 합니다. 다르면 브라우저가 열어 보라는 요청을 받은 뒤에 표를 바꾼 것입니다.",
               "    이 표는 이제 비밀이 아닙니다. 제출되어서는 안 되고, 게시판에 이 검증 코드가 있어서도 안 됩니다.",
@@ -696,7 +749,7 @@ def run_audit(o):
 def run(o):
     """게시판 기록을 검증하고 (종료 코드, 출력할 줄들)을 돌려준다. 검증에서 틀리면 예외."""
     if o["audit"]: return run_audit(o)
-    doc = json.load(open(o["file"]))
+    doc = load(o["file"])
     st = check_entries(doc)
     fx = announced(doc, st)
     # 기대값: 하나라도 다르면 기록이 서로 맞더라도 실패다 (다른 선거의 기록이거나, 설정이 바뀌었거나, 뒤가 잘린 기록)
@@ -708,25 +761,26 @@ def run(o):
         ranked = ranked_results(doc["election"], counts)
     receipts = [receipt_status(doc, st, r, ch) for r, ch in o["receipts"]]
     code = 0 if all(r["status"] == "COUNTED" for r in receipts) else 1
-    if o["json"]:
-        out = {"counts": counts, "ranked": ranked, **fx, "compared": sorted(o["expect"])}
-        if o["receipts"]: out["receipts"] = receipts
-        return code, [json.dumps(out, ensure_ascii=False)]
     lines = [(f"검증 성공: 기록 {fx['entries']}건, 집계된 표 {fx['counted']}장" if counts is not None else f"기록 확인 성공 (개표는 확인하지 않음): 기록 {fx['entries']}건, 집계 대상 표 {fx['counted']}장")]
     same = lambda key: "  ← 기대한 값과 같음" if key in o["expect"] else ""
     lines += [f"  {name}: {fx[key]}{same(key)}" for key, name in EXPECT.values()]
     missing = [name for a, (key, name) in EXPECT.items() if key not in o["expect"]]
     if missing: lines.append(f"  주의: 견주지 않은 값이 있음 ({', '.join(missing)}). 이 검증은 기록이 서로 맞는지만 봅니다. 위 값을 선거관리 기구의 공고와 직접 견주거나 --expect-… 로 넘기세요.")
     if counts is not None:
+        # 득표는 칸 번호와 함께 한 줄에 하나씩 적는다 (이름이 같은 선택지가 있어도 줄이 합쳐지지 않는다). 제목·이름은 clean 을 거친다
         for k, (c, row) in enumerate(zip(doc["election"]["contests"], counts)):
+            name, title = [clean(x) for x in c["options"]], clean(c.get("title", ""))
+            if len(set(c["options"])) != len(c["options"]): title += "  ← 주의: 이름이 같은 선택지가 있음 (칸 번호로 구별하세요)"
             if k not in ranked:
-                lines.append(f"  {c.get('title', '')} {dict(zip(c['options'], row))}"); continue
-            name, res = c["options"], ranked[k]
-            lines.append(f"  {c.get('title', '')} (순위 선택)")
+                lines.append(f"  문항 {k + 1} {title}")
+                lines += [f"    [{i}] {name[i]}: {n}" for i, n in enumerate(row)]
+                continue
+            res = ranked[k]
+            lines.append(f"  문항 {k + 1} {title} (순위 선택)")
             for t, cnt in zip(Contest(doc["election"]["id"], k, c).tuples, row):
-                if cnt: lines.append("      " + (" > ".join(name[o] for o in t) or "(기권)") + f" {cnt}")
+                if cnt: lines.append("      " + (" > ".join(name[o] for o in t) or "(기권)") + f": {cnt}")
             for i, rd in enumerate(res["rounds"]):
-                line = ", ".join(f"{name[o]} {v}" for o, v in enumerate(rd["tallies"]) if v is not None)
+                line = ", ".join(f"{name[o]}: {v}" for o, v in enumerate(rd["tallies"]) if v is not None)
                 tail = f" → 탈락: {name[rd['eliminated']]}" + (f" (동률, {rd['tie']})" if "tie" in rd else "") if rd["eliminated"] is not None else ""
                 lines.append(f"    {i + 1}단계: {line} | 기권 처리 {rd['exhausted']} | 분모 {rd['denominator']}{tail}")
             lines.append("    결과: " + {"elected": "당선 " + (name[res["winner"]] if res["winner"] is not None else ""), "no-majority": "과반 득표자 없음",
@@ -735,11 +789,16 @@ def run(o):
         where = f" (기록 {r['index']}, revision {r['revision']}" + (f", 대체한 기록 {r['by']}" if "by" in r else "") + ")" if "index" in r else ""
         lines.append(f"  검증 코드 {r['query']}: {r['status']} — {RECEIPT_WORDS[r['status']]}{where}")
     if code: lines.append("확인 실패: 집계되지 않은 검증 코드가 있음")
+    # 사람이 읽는 출력을 --json 일 때도 먼저 만들어 본다: 같은 파일의 판정이 출력 방식에 따라 갈리지 않게 한다
+    if o["json"]:
+        out = {"counts": counts, "ranked": ranked, **fx, "compared": sorted(o["expect"])}
+        if o["receipts"]: out["receipts"] = receipts
+        return code, [json.dumps(out, ensure_ascii=False)]
     return code, lines
 
 def main(argv):
     try:
-        if argv[:1] == ["--ceremony"] and len(argv) == 2: return describe_ceremony(json.load(open(argv[1])))
+        if argv[:1] == ["--ceremony"] and len(argv) == 2: return describe_ceremony(load(argv[1]))
         o = parse_args(argv)
     except Usage as ex:
         print("사용법 오류:", ex, file=sys.stderr); print("사용:" + __doc__.split("사용:", 1)[1], file=sys.stderr); return 2
@@ -753,4 +812,7 @@ def main(argv):
     return code
 
 if __name__ == "__main__":
+    # 출력 인코딩이 담지 못하는 글자(예: cp949 터미널의 그림 문자)는 \uXXXX 로 적는다. 출력하다 예외가 나서 판정이 뒤집히면 안 된다
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"): stream.reconfigure(errors="backslashreplace")
     sys.exit(main(sys.argv[1:]))

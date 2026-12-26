@@ -17,3 +17,5 @@ jobs:
       - run: python3 test_fingerprint.py vectors/fingerprints.json
       - run: python3 test_announce.py vectors/board-choice.json
       - run: python3 test_audit.py vectors/audit.json
+      - run: python3 test_strict.py vectors/strict.json
+      - run: python3 test_output.py vectors/board-choice.json
