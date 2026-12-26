@@ -1,0 +1,503 @@
+{
+ "note": "선거 지문의 대조용 사례 (PROTOCOL.md 5.1절). accept: 값 → 표준형 → 지문. reject: 표준형을 만들 수 없는 값(JSON 글). boards: 시험 기록마다 공고할 값.",
+ "accept": [
+  {
+   "name": "항목은 이름순 (대문자 < 밑줄 < 소문자), 배열은 순서 그대로",
+   "value": {
+    "b": 1,
+    "a": [
+     true,
+     false,
+     null
+    ],
+    "A": {
+     "z": 0,
+     "_": -5,
+     "Z": ""
+    }
+   },
+   "canonical": "{\"A\":{\"Z\":\"\",\"_\":-5,\"z\":0},\"a\":[true,false,null],\"b\":1}",
+   "fingerprint": "643a21deabb0b086c0cbf6e91724c1e8dc50b6ccf508c135515ba4b532d49dd8"
+  },
+  {
+   "name": "빈 객체와 빈 배열",
+   "value": {
+    "a": {},
+    "b": [],
+    "c": [
+     [],
+     {}
+    ]
+   },
+   "canonical": "{\"a\":{},\"b\":[],\"c\":[[],{}]}",
+   "fingerprint": "529887c32c03e432b6e0100f44cb0db657220f7c734710d283da473066ea4858"
+  },
+  {
+   "name": "정수의 범위 끝",
+   "value": [
+    0,
+    -1,
+    9007199254740991,
+    -9007199254740991
+   ],
+   "canonical": "[0,-1,9007199254740991,-9007199254740991]",
+   "fingerprint": "2eda2af6c605fdbcb21b528b521792b8d6e0d38c222a9d722620f877077b89bd"
+  },
+  {
+   "name": "한글, 따옴표, 역슬래시, 빗금",
+   "value": {
+    "title": "총학생회장 선거 \"2026\"",
+    "options": [
+     "기호 1 가람",
+     "기호 2 나래\\",
+     "a/b"
+    ]
+   },
+   "canonical": "{\"options\":[\"기호 1 가람\",\"기호 2 나래\\\\\",\"a/b\"],\"title\":\"총학생회장 선거 \\\"2026\\\"\"}",
+   "fingerprint": "6d6384c14cc4e161937af9f3d5cef73f11a70517cfb13d8d86a367b1d9780cc0"
+  },
+  {
+   "name": "제어 문자: \\b \\t \\n \\f \\r 과 \\u00xx (소문자), U+007F 는 그대로",
+   "value": "\u0000\u0001\b\t\n\u000b\f\r\u001f",
+   "canonical": "\"\\u0000\\u0001\\b\\t\\n\\u000b\\f\\r\\u001f\"",
+   "fingerprint": "1fd47573e4a82e226ffa7d54d3e4b614a90dd4490deb84b0aa66cc00cfec8cbf"
+  },
+  {
+   "name": "U+2028, U+2029 와 그림 문자는 그대로",
+   "value": "줄 바꿈  🗳️ 𝒳",
+   "canonical": "\"줄 바꿈  🗳️ 𝒳\"",
+   "fingerprint": "14d26db0b97cece812b72d441de64f092c158da15493e432911263969889bf1e"
+  },
+  {
+   "name": "정규화하지 않는다: 합친 글자와 풀어 쓴 글자는 다른 문자열",
+   "value": [
+    "é",
+    "é",
+    "가",
+    "가"
+   ],
+   "canonical": "[\"é\",\"é\",\"가\",\"가\"]",
+   "fingerprint": "560aeb20d4881e8aec398bc7a80643cc26ec322e491e993d19d957ba4f2bf817"
+  },
+  {
+   "name": "선거 설정의 모양",
+   "value": {
+    "id": "demo-1",
+    "title": "모의 선거",
+    "allowRevote": true,
+    "contests": [
+     {
+      "title": "안건",
+      "options": [
+       "찬성",
+       "반대"
+      ]
+     },
+     {
+      "title": "회장",
+      "options": [
+       "갑",
+       "을",
+       "병"
+      ],
+      "type": "ranked",
+      "depth": 2,
+      "allowBlank": false,
+      "denominator": "valid",
+      "tieBreak": "stop"
+     }
+    ],
+    "issuerKey": {
+     "n": "c0ffee",
+     "e": "10001"
+    },
+    "trustees": []
+   },
+   "canonical": "{\"allowRevote\":true,\"contests\":[{\"options\":[\"찬성\",\"반대\"],\"title\":\"안건\"},{\"allowBlank\":false,\"denominator\":\"valid\",\"depth\":2,\"options\":[\"갑\",\"을\",\"병\"],\"tieBreak\":\"stop\",\"title\":\"회장\",\"type\":\"ranked\"}],\"id\":\"demo-1\",\"issuerKey\":{\"e\":\"10001\",\"n\":\"c0ffee\"},\"title\":\"모의 선거\",\"trustees\":[]}",
+   "fingerprint": "f223e7d6aa09adf11235005b3581f8c0084dd2268bf1fc959fc40063d1ef1af7"
+  },
+  {
+   "name": "시험 기록의 선거 설정 (vector-1)",
+   "value": {
+    "id": "vector-1",
+    "title": "모의 선거",
+    "allowRevote": true,
+    "contests": [
+     {
+      "title": "문항 1",
+      "options": [
+       "선택지 1",
+       "선택지 2",
+       "선택지 3"
+      ]
+     },
+     {
+      "title": "문항 2",
+      "options": [
+       "선택지 1",
+       "선택지 2"
+      ]
+     }
+    ],
+    "issuerKey": {
+     "n": "a678a533cd1c36775fc3c30455ae6672d7c971cd79c812b2179ece7da11709634d411938d74ccf38e765dbe4443afe3cec5b48dbb596413fc25e8aae0db5ad0a57a1e2eef10f402c7f05a32910fd75a4931d5e32b12f79e80753d188b866e55b7ba8fbed0ac5e496631eb91f71bae9923ff406e957a8425873afcf0749ed121fc27d03d44bc23ef262b1d354f3a1dd43a0c2037f2c3b4fb58d33d8a9aea298cf5274fba6b1ca87a8c9ec8396045a4cde0644ef635f04bc65645d86e50a9f79880f69adbe6cca856440471ad3b624624b854f1f8e6701d349f56d4159d518f10609bd8905576c8c0b610ce0bfe723a7bece7f5f4a8d8ed66a37008d37c161c53b",
+     "e": "10001"
+    },
+    "trustees": [
+     {
+      "h": "8a8055fe1123e2f6ff45a4cb4ec637fafec432bb01c0c5b4149d152f0b581e4f",
+      "pok": {
+       "c": "0bcfc2ea654dfd74c0e49720797115ec9c80d3e3edf4b24a0d09e5407ab5f657",
+       "z": "04c67800b8f25e53bc8b9d98850dbb44818c57be9c9c2eeb853e760abe1f80a4"
+      }
+     },
+     {
+      "h": "183d0c196218cb84c3f9c1dcc5f614635e7f0922b5420ac8bd360c675c590048",
+      "pok": {
+       "c": "0ab8f520c4565e83d0a2ad2dd106c614310fcfc4be6ad7629141016abebf85aa",
+       "z": "0272254fe4d408376b9f65b454172154e98a679566bcffdf0d92e1fb85636ce4"
+      }
+     },
+     {
+      "h": "d6c9cba7c585b5b17ed1ac3d4e01a63c1400628284810ba455ae9abba64d311e",
+      "pok": {
+       "c": "0a92f9e04b914c47ee1e3bf9dabcd1a0f6d70e7f3dfb8d38064ad7385938f7a0",
+       "z": "06d4e867644580cdc0428c9b8d041c767fadd76d27bef4567321295740bfb932"
+      }
+     }
+    ]
+   },
+   "canonical": "{\"allowRevote\":true,\"contests\":[{\"options\":[\"선택지 1\",\"선택지 2\",\"선택지 3\"],\"title\":\"문항 1\"},{\"options\":[\"선택지 1\",\"선택지 2\"],\"title\":\"문항 2\"}],\"id\":\"vector-1\",\"issuerKey\":{\"e\":\"10001\",\"n\":\"a678a533cd1c36775fc3c30455ae6672d7c971cd79c812b2179ece7da11709634d411938d74ccf38e765dbe4443afe3cec5b48dbb596413fc25e8aae0db5ad0a57a1e2eef10f402c7f05a32910fd75a4931d5e32b12f79e80753d188b866e55b7ba8fbed0ac5e496631eb91f71bae9923ff406e957a8425873afcf0749ed121fc27d03d44bc23ef262b1d354f3a1dd43a0c2037f2c3b4fb58d33d8a9aea298cf5274fba6b1ca87a8c9ec8396045a4cde0644ef635f04bc65645d86e50a9f79880f69adbe6cca856440471ad3b624624b854f1f8e6701d349f56d4159d518f10609bd8905576c8c0b610ce0bfe723a7bece7f5f4a8d8ed66a37008d37c161c53b\"},\"title\":\"모의 선거\",\"trustees\":[{\"h\":\"8a8055fe1123e2f6ff45a4cb4ec637fafec432bb01c0c5b4149d152f0b581e4f\",\"pok\":{\"c\":\"0bcfc2ea654dfd74c0e49720797115ec9c80d3e3edf4b24a0d09e5407ab5f657\",\"z\":\"04c67800b8f25e53bc8b9d98850dbb44818c57be9c9c2eeb853e760abe1f80a4\"}},{\"h\":\"183d0c196218cb84c3f9c1dcc5f614635e7f0922b5420ac8bd360c675c590048\",\"pok\":{\"c\":\"0ab8f520c4565e83d0a2ad2dd106c614310fcfc4be6ad7629141016abebf85aa\",\"z\":\"0272254fe4d408376b9f65b454172154e98a679566bcffdf0d92e1fb85636ce4\"}},{\"h\":\"d6c9cba7c585b5b17ed1ac3d4e01a63c1400628284810ba455ae9abba64d311e\",\"pok\":{\"c\":\"0a92f9e04b914c47ee1e3bf9dabcd1a0f6d70e7f3dfb8d38064ad7385938f7a0\",\"z\":\"06d4e867644580cdc0428c9b8d041c767fadd76d27bef4567321295740bfb932\"}}]}",
+   "fingerprint": "c9d16fe6072f2b5949c89208c6946ebd9e04324230d0d0e3100e10aa1fb8ebc2"
+  },
+  {
+   "name": "시험 기록의 선거 설정 (vector-2)",
+   "value": {
+    "id": "vector-2",
+    "title": "모의 선거",
+    "allowRevote": true,
+    "contests": [
+     {
+      "title": "문항 1",
+      "options": [
+       "선택지 1",
+       "선택지 2",
+       "선택지 3"
+      ]
+     },
+     {
+      "title": "문항 2",
+      "options": [
+       "선택지 1",
+       "선택지 2"
+      ]
+     },
+     {
+      "title": "문항 3",
+      "options": [
+       "후보 1",
+       "후보 2",
+       "후보 3"
+      ],
+      "type": "ranked"
+     },
+     {
+      "title": "문항 4",
+      "options": [
+       "후보 1",
+       "후보 2",
+       "후보 3"
+      ],
+      "type": "ranked"
+     },
+     {
+      "title": "문항 5",
+      "options": [
+       "후보 1",
+       "후보 2",
+       "후보 3",
+       "후보 4"
+      ],
+      "type": "ranked",
+      "depth": 1,
+      "allowBlank": true
+     }
+    ],
+    "issuerKey": {
+     "n": "a1525f4abf97c249a56e8a333b6cb3634bbaa329b7de360dcd780691e9c8e6d960d0b7ce2cc2612afb14b592b4089f80affdf1e6074519897770a950b9bf61d4d97b006181da4765dccfb8290af8a06e30cec65a3dbc4d9b1bb57efa15a495a06f0710d36f03f294f9129582454980aad87b289507f2df0c8122b0329be7b1d3602168ddb2383d6f5dbff9889eedda7b926fef6af3e5d0532b741e002dda08a980161802640719f2dbf0ece99ddc646cd1ddde30114c3f1593d1eca577d847003fdfd7cd805d8be1893034842be305284e0905e4a1e90df63dda839fb5b27ecbca01f214cd3742938991200becfe4e449f782ac3d298b117dd5bb44bd26f9591",
+     "e": "10001"
+    },
+    "trustees": [
+     {
+      "h": "584d7cc0dd1cc03af5ce39741303d117ce842b6dc8bd182e2fc303fac614186b",
+      "pok": {
+       "c": "0e47508b66d5788fdded312313225ad1f257a56d7ee45b4c1b250c3348606776",
+       "z": "0e64c0787930f2279d224826133f23f3a41ec5a8edff96df622a5ce2c3ff484a"
+      }
+     },
+     {
+      "h": "26d5319c4ac68beb9053392c0c727f0dd52c898576ae74ac444a8a932d408940",
+      "pok": {
+       "c": "01a10b23ed66fd98f55ea32f3559b2c84bab8f86a1f2d5c06bc7bd6eb52b75ac",
+       "z": "0d4850914ea05dddc21cac50df1483fcb0cbcacc7ecd62404b8b126f8bb845a0"
+      }
+     },
+     {
+      "h": "b63535c5caab414b263c2a74dca92854761ccf03e66040265a381f042392126b",
+      "pok": {
+       "c": "091749ab21c2c61c33cfff1aea6347d7f044f7fbe96bcf8ba110fd15ab477835",
+       "z": "05c695060a7481c3129744f8e92a771e33e552b09360a2eedc0eb9ae99a3f62a"
+      }
+     }
+    ]
+   },
+   "canonical": "{\"allowRevote\":true,\"contests\":[{\"options\":[\"선택지 1\",\"선택지 2\",\"선택지 3\"],\"title\":\"문항 1\"},{\"options\":[\"선택지 1\",\"선택지 2\"],\"title\":\"문항 2\"},{\"options\":[\"후보 1\",\"후보 2\",\"후보 3\"],\"title\":\"문항 3\",\"type\":\"ranked\"},{\"options\":[\"후보 1\",\"후보 2\",\"후보 3\"],\"title\":\"문항 4\",\"type\":\"ranked\"},{\"allowBlank\":true,\"depth\":1,\"options\":[\"후보 1\",\"후보 2\",\"후보 3\",\"후보 4\"],\"title\":\"문항 5\",\"type\":\"ranked\"}],\"id\":\"vector-2\",\"issuerKey\":{\"e\":\"10001\",\"n\":\"a1525f4abf97c249a56e8a333b6cb3634bbaa329b7de360dcd780691e9c8e6d960d0b7ce2cc2612afb14b592b4089f80affdf1e6074519897770a950b9bf61d4d97b006181da4765dccfb8290af8a06e30cec65a3dbc4d9b1bb57efa15a495a06f0710d36f03f294f9129582454980aad87b289507f2df0c8122b0329be7b1d3602168ddb2383d6f5dbff9889eedda7b926fef6af3e5d0532b741e002dda08a980161802640719f2dbf0ece99ddc646cd1ddde30114c3f1593d1eca577d847003fdfd7cd805d8be1893034842be305284e0905e4a1e90df63dda839fb5b27ecbca01f214cd3742938991200becfe4e449f782ac3d298b117dd5bb44bd26f9591\"},\"title\":\"모의 선거\",\"trustees\":[{\"h\":\"584d7cc0dd1cc03af5ce39741303d117ce842b6dc8bd182e2fc303fac614186b\",\"pok\":{\"c\":\"0e47508b66d5788fdded312313225ad1f257a56d7ee45b4c1b250c3348606776\",\"z\":\"0e64c0787930f2279d224826133f23f3a41ec5a8edff96df622a5ce2c3ff484a\"}},{\"h\":\"26d5319c4ac68beb9053392c0c727f0dd52c898576ae74ac444a8a932d408940\",\"pok\":{\"c\":\"01a10b23ed66fd98f55ea32f3559b2c84bab8f86a1f2d5c06bc7bd6eb52b75ac\",\"z\":\"0d4850914ea05dddc21cac50df1483fcb0cbcacc7ecd62404b8b126f8bb845a0\"}},{\"h\":\"b63535c5caab414b263c2a74dca92854761ccf03e66040265a381f042392126b\",\"pok\":{\"c\":\"091749ab21c2c61c33cfff1aea6347d7f044f7fbe96bcf8ba110fd15ab477835\",\"z\":\"05c695060a7481c3129744f8e92a771e33e552b09360a2eedc0eb9ae99a3f62a\"}}]}",
+   "fingerprint": "bc0029b4f06510363b9ad93e7844905e16ae574b5838a7bc0b18c3610742b4cd"
+  },
+  {
+   "name": "시험 기록의 선거 설정 (vector-3)",
+   "value": {
+    "id": "vector-3",
+    "title": "모의 선거",
+    "allowRevote": true,
+    "contests": [
+     {
+      "title": "문항 1",
+      "options": [
+       "선택지 1",
+       "선택지 2",
+       "선택지 3"
+      ]
+     },
+     {
+      "title": "문항 2",
+      "options": [
+       "선택지 1",
+       "선택지 2"
+      ]
+     },
+     {
+      "title": "문항 3",
+      "options": [
+       "후보 1",
+       "후보 2",
+       "후보 3"
+      ],
+      "type": "ranked"
+     },
+     {
+      "title": "문항 4",
+      "options": [
+       "후보 1",
+       "후보 2",
+       "후보 3"
+      ],
+      "type": "ranked"
+     },
+     {
+      "title": "문항 5",
+      "options": [
+       "후보 1",
+       "후보 2",
+       "후보 3",
+       "후보 4"
+      ],
+      "type": "ranked",
+      "depth": 1,
+      "allowBlank": true
+     }
+    ],
+    "issuerKey": {
+     "n": "dbb6b6ebe97ea29dd951c8dbd70000f4826a089c4734d2abb958037a30b36c996b6aa801d4e2747247300fbc5fd23608656c9edbca917b388aad54b8014476d6922546f43c2e5f82bb23334deb9b8c232447e67b9efeb72841a4c623dca4824e94b8ea85f3b0f8bc01e0ed18e2880dd66b7e1eb86e416630ed245fc96ad5d408b41171751c50a575a06efa29b37112f6a1d7ab07ad11dbd1ecb8badcc7b8fa1fb7c370c6edac201c3adf1119a06b39fb7f35f3a77d55cc99110c39f50b2bf27bf7ef583cda463bad19223ba47a0eae4cf2b9954a71c97353788995ce246d902e50e096730b1b4b568ba2193523551b3609086f03abd639ae2022c3eb86ed566f",
+     "e": "10001"
+    },
+    "keygen": {
+     "mode": "threshold",
+     "t": 2,
+     "n": 3,
+     "ceremony": "1",
+     "keys": [
+      {
+       "e": "562bf627956a9e5e27e4dfae2def6f62af2522517192d7e0f3e7e9d7927b3b66",
+       "sig": {
+        "c": "0ab01d14decd19d5758c6555b8fb6df9e5949ed2dc00ddb6302b616abf9ec6b9",
+        "z": "089b9ac58d3ca1c208ab4ca02b0959c42bdc984c5525e721fb110ee052f5e081"
+       }
+      },
+      {
+       "e": "6eca697d16f0dae2c1a39c08ef05e17874198da9ff78e01e39451b58ae356e03",
+       "sig": {
+        "c": "0c882c4ab18e2df9d9a775df53f1c1f76929ac37e5e60368bb9c6cbff5ed3fee",
+        "z": "0e827a40dd689d56cf148bf8fa3a87742b726932c7fc442be14e048325f3fc48"
+       }
+      },
+      {
+       "e": "c42852920c3960115a4faea961e214cd3a92623a5935e7456b6e254c32e9ea32",
+       "sig": {
+        "c": "0585ebdbcbda64ba8738e7da31cf9bf233077c09cc79f13674dfeb1bc86ba512",
+        "z": "099853ddb180b9955cd2fbd428c8af0195451701356265b5e10341a992d94768"
+       }
+      }
+     ],
+     "deals": [
+      {
+       "commitments": [
+        "00893c7c511071c337f831f28087cda482890847ff3ae6aa9be457dd03334a00",
+        "ee54eb5e4884a77880700b4f68075c0b6d0772ac4eae551c4f12fdf04739b66f"
+       ],
+       "pok": {
+        "c": "00f6bac99fd25e69ad8210b401e8671366c3f4dde36824b6855f76fd08a86ee8",
+        "z": "098930a4bb99d98da9f47e89ee1d146de6dca6431ac025f608fc6a45dccb991c"
+       },
+       "shares": [
+        null,
+        "a0953b008e2b8a568a7e9723848dae8853b816f6c7a235c9db005795dc205020e5b042f099cdda6bce77f0e94c89613db57eef108a659d0ee4fb773c8289d1e3",
+        "9e781627c4f472e3e26c6ff55f64a245ab8e74b8d59bed9804acc21e232a7d6cc5dfba8ba3bdb390f3b1b8de0ca23798fd9536a4310a89908738a82e4d77df4f"
+       ],
+       "sig": {
+        "c": "07b51f78637987ecf6f392b8fd2822b9fdbf4084e44f8dfa936918e93270ccd8",
+        "z": "039e08d98bcd9b79e90b322a4f28f23b3ed54b428eb0828eccf0800a8bfff381"
+       }
+      },
+      {
+       "commitments": [
+        "a274ec891869f0d1b08497fe10b739265fe6273df22717757a343b4ca6ca300a",
+        "34d83ab4fc740a06a7944bddde1585e9c82f8ee591fa4bd27ba9f2a982d9a631"
+       ],
+       "pok": {
+        "c": "06c3a8e90af746fdbbc9aac1ea243a1dbdce8f5edad595c63587b3987e67abaa",
+        "z": "0e72c634a527228ef5356dfd9e2655c22fa03ab20641a6fbc0b1d48059d416bf"
+       },
+       "shares": [
+        "3281fd18d60d1069bdf20bf4ce4ed1f9246f43dd36842f95ab3c5d18c18f1168d44b4c4ed2d3eab5d37009ce8710defe64ec2ae0683075fd033b09a215353a42",
+        null,
+        "ebbe440d9cb14170441c4334ea1f6fcb50d9ccbfc729436e5a3d9cd433a39e57df9d398ef140a6e9b06340e05218666dee615500e0f52a8cbcf71792442d8aea"
+       ],
+       "sig": {
+        "c": "078e059f8424c2343606e1e7966bbd62f39a68dece337c029d5b4d4afc95c10b",
+        "z": "093222dee3eb1bf437a3d9826222fd0b9f024ce1e9a08aa00f8dec9056892c5a"
+       }
+      },
+      {
+       "commitments": [
+        "3205dbe762966591e20020b2346130fd7b1beb47239173d896373be127213e24",
+        "1c51b574830ca57f3aae7bc6265b4275c7794ffce8f659e08a9f578edecdeb11"
+       ],
+       "pok": {
+        "c": "029613aabb79a8113ac19dea671b41486c663596fc51cb5899ef495752ff39d3",
+        "z": "019b42f78d68bb48c5558f28cb5483713d7d5acf4ea265ba96f63d8443e2f7ac"
+       },
+       "shares": [
+        "835bcb01befc8e2351e86efc2129faab1e71515891500c13423c464813753393f20b647b406737c9b09fce94fcd5b4719ef3467f133acc0c75f754b14349de6d",
+        "78894fac8b2c66cf19ed76341232b2d96636372e14c6b5a4aa69d8f81f93c34f8d6101664200a026563e3ff356364aa1a5a7daa265ce2745b54fbc486110c786",
+        null
+       ],
+       "sig": {
+        "c": "0b86fcd488f9aa9ea26dc2dc9c5ccd5168e517f597ac8e8a03ba076072957b8d",
+        "z": "06cdaad8c8e1d9d8c0503f71903752be2b9683d5c4d01ff7717de915753d410d"
+       }
+      }
+     ],
+     "confirms": [
+      {
+       "sig": {
+        "c": "00661e9d236ad41a72f3e360f43dc34e1717384ab32b527198ba890ba1acc82c",
+        "z": "052b63bd637bd205b85347731b4d9e7f1e29ed9807ffa73caaeae619ab09c570"
+       }
+      },
+      {
+       "sig": {
+        "c": "0676a3ddaa5edced66bc66feb69b1a7f809aa8c5356c9b40a49b3fbf08c3e2fa",
+        "z": "09913fb08eb4b723b24525178cad256cde43a3db30de59120c195f7400bd3b13"
+       }
+      },
+      {
+       "sig": {
+        "c": "058c3f233bf729835dc187065cb9230fbcf285d30a241373cb7b21467e638b3d",
+        "z": "0929475a927eae07ce538f83408695a3498875528b2603c205c6b12c723e9767"
+       }
+      }
+     ]
+    }
+   },
+   "canonical": "{\"allowRevote\":true,\"contests\":[{\"options\":[\"선택지 1\",\"선택지 2\",\"선택지 3\"],\"title\":\"문항 1\"},{\"options\":[\"선택지 1\",\"선택지 2\"],\"title\":\"문항 2\"},{\"options\":[\"후보 1\",\"후보 2\",\"후보 3\"],\"title\":\"문항 3\",\"type\":\"ranked\"},{\"options\":[\"후보 1\",\"후보 2\",\"후보 3\"],\"title\":\"문항 4\",\"type\":\"ranked\"},{\"allowBlank\":true,\"depth\":1,\"options\":[\"후보 1\",\"후보 2\",\"후보 3\",\"후보 4\"],\"title\":\"문항 5\",\"type\":\"ranked\"}],\"id\":\"vector-3\",\"issuerKey\":{\"e\":\"10001\",\"n\":\"dbb6b6ebe97ea29dd951c8dbd70000f4826a089c4734d2abb958037a30b36c996b6aa801d4e2747247300fbc5fd23608656c9edbca917b388aad54b8014476d6922546f43c2e5f82bb23334deb9b8c232447e67b9efeb72841a4c623dca4824e94b8ea85f3b0f8bc01e0ed18e2880dd66b7e1eb86e416630ed245fc96ad5d408b41171751c50a575a06efa29b37112f6a1d7ab07ad11dbd1ecb8badcc7b8fa1fb7c370c6edac201c3adf1119a06b39fb7f35f3a77d55cc99110c39f50b2bf27bf7ef583cda463bad19223ba47a0eae4cf2b9954a71c97353788995ce246d902e50e096730b1b4b568ba2193523551b3609086f03abd639ae2022c3eb86ed566f\"},\"keygen\":{\"ceremony\":\"1\",\"confirms\":[{\"sig\":{\"c\":\"00661e9d236ad41a72f3e360f43dc34e1717384ab32b527198ba890ba1acc82c\",\"z\":\"052b63bd637bd205b85347731b4d9e7f1e29ed9807ffa73caaeae619ab09c570\"}},{\"sig\":{\"c\":\"0676a3ddaa5edced66bc66feb69b1a7f809aa8c5356c9b40a49b3fbf08c3e2fa\",\"z\":\"09913fb08eb4b723b24525178cad256cde43a3db30de59120c195f7400bd3b13\"}},{\"sig\":{\"c\":\"058c3f233bf729835dc187065cb9230fbcf285d30a241373cb7b21467e638b3d\",\"z\":\"0929475a927eae07ce538f83408695a3498875528b2603c205c6b12c723e9767\"}}],\"deals\":[{\"commitments\":[\"00893c7c511071c337f831f28087cda482890847ff3ae6aa9be457dd03334a00\",\"ee54eb5e4884a77880700b4f68075c0b6d0772ac4eae551c4f12fdf04739b66f\"],\"pok\":{\"c\":\"00f6bac99fd25e69ad8210b401e8671366c3f4dde36824b6855f76fd08a86ee8\",\"z\":\"098930a4bb99d98da9f47e89ee1d146de6dca6431ac025f608fc6a45dccb991c\"},\"shares\":[null,\"a0953b008e2b8a568a7e9723848dae8853b816f6c7a235c9db005795dc205020e5b042f099cdda6bce77f0e94c89613db57eef108a659d0ee4fb773c8289d1e3\",\"9e781627c4f472e3e26c6ff55f64a245ab8e74b8d59bed9804acc21e232a7d6cc5dfba8ba3bdb390f3b1b8de0ca23798fd9536a4310a89908738a82e4d77df4f\"],\"sig\":{\"c\":\"07b51f78637987ecf6f392b8fd2822b9fdbf4084e44f8dfa936918e93270ccd8\",\"z\":\"039e08d98bcd9b79e90b322a4f28f23b3ed54b428eb0828eccf0800a8bfff381\"}},{\"commitments\":[\"a274ec891869f0d1b08497fe10b739265fe6273df22717757a343b4ca6ca300a\",\"34d83ab4fc740a06a7944bddde1585e9c82f8ee591fa4bd27ba9f2a982d9a631\"],\"pok\":{\"c\":\"06c3a8e90af746fdbbc9aac1ea243a1dbdce8f5edad595c63587b3987e67abaa\",\"z\":\"0e72c634a527228ef5356dfd9e2655c22fa03ab20641a6fbc0b1d48059d416bf\"},\"shares\":[\"3281fd18d60d1069bdf20bf4ce4ed1f9246f43dd36842f95ab3c5d18c18f1168d44b4c4ed2d3eab5d37009ce8710defe64ec2ae0683075fd033b09a215353a42\",null,\"ebbe440d9cb14170441c4334ea1f6fcb50d9ccbfc729436e5a3d9cd433a39e57df9d398ef140a6e9b06340e05218666dee615500e0f52a8cbcf71792442d8aea\"],\"sig\":{\"c\":\"078e059f8424c2343606e1e7966bbd62f39a68dece337c029d5b4d4afc95c10b\",\"z\":\"093222dee3eb1bf437a3d9826222fd0b9f024ce1e9a08aa00f8dec9056892c5a\"}},{\"commitments\":[\"3205dbe762966591e20020b2346130fd7b1beb47239173d896373be127213e24\",\"1c51b574830ca57f3aae7bc6265b4275c7794ffce8f659e08a9f578edecdeb11\"],\"pok\":{\"c\":\"029613aabb79a8113ac19dea671b41486c663596fc51cb5899ef495752ff39d3\",\"z\":\"019b42f78d68bb48c5558f28cb5483713d7d5acf4ea265ba96f63d8443e2f7ac\"},\"shares\":[\"835bcb01befc8e2351e86efc2129faab1e71515891500c13423c464813753393f20b647b406737c9b09fce94fcd5b4719ef3467f133acc0c75f754b14349de6d\",\"78894fac8b2c66cf19ed76341232b2d96636372e14c6b5a4aa69d8f81f93c34f8d6101664200a026563e3ff356364aa1a5a7daa265ce2745b54fbc486110c786\",null],\"sig\":{\"c\":\"0b86fcd488f9aa9ea26dc2dc9c5ccd5168e517f597ac8e8a03ba076072957b8d\",\"z\":\"06cdaad8c8e1d9d8c0503f71903752be2b9683d5c4d01ff7717de915753d410d\"}}],\"keys\":[{\"e\":\"562bf627956a9e5e27e4dfae2def6f62af2522517192d7e0f3e7e9d7927b3b66\",\"sig\":{\"c\":\"0ab01d14decd19d5758c6555b8fb6df9e5949ed2dc00ddb6302b616abf9ec6b9\",\"z\":\"089b9ac58d3ca1c208ab4ca02b0959c42bdc984c5525e721fb110ee052f5e081\"}},{\"e\":\"6eca697d16f0dae2c1a39c08ef05e17874198da9ff78e01e39451b58ae356e03\",\"sig\":{\"c\":\"0c882c4ab18e2df9d9a775df53f1c1f76929ac37e5e60368bb9c6cbff5ed3fee\",\"z\":\"0e827a40dd689d56cf148bf8fa3a87742b726932c7fc442be14e048325f3fc48\"}},{\"e\":\"c42852920c3960115a4faea961e214cd3a92623a5935e7456b6e254c32e9ea32\",\"sig\":{\"c\":\"0585ebdbcbda64ba8738e7da31cf9bf233077c09cc79f13674dfeb1bc86ba512\",\"z\":\"099853ddb180b9955cd2fbd428c8af0195451701356265b5e10341a992d94768\"}}],\"mode\":\"threshold\",\"n\":3,\"t\":2},\"title\":\"모의 선거\"}",
+   "fingerprint": "5b85668d2bf5c04ced75fb9c43df2a6d803e0db53a102c5d64dfd0166b0c6738"
+  }
+ ],
+ "reject": [
+  {
+   "name": "정수가 아닌 수",
+   "json": "1.5"
+  },
+  {
+   "name": "객체 안의 정수가 아닌 수",
+   "json": "{\"a\":[1,2,{\"b\":0.1}]}"
+  },
+  {
+   "name": "2^53",
+   "json": "9007199254740992"
+  },
+  {
+   "name": "−2^53",
+   "json": "-9007199254740992"
+  },
+  {
+   "name": "너무 큰 수",
+   "json": "1e400"
+  },
+  {
+   "name": "짝 없는 앞 대리 문자",
+   "json": "\"\\ud800\""
+  },
+  {
+   "name": "짝 없는 뒤 대리 문자",
+   "json": "\"x\\udc00y\""
+  },
+  {
+   "name": "순서가 뒤집힌 대리 문자 쌍",
+   "json": "[\"\\udc00\\ud800\"]"
+  },
+  {
+   "name": "ASCII 가 아닌 항목 이름",
+   "json": "{\"제목\":1}"
+  },
+  {
+   "name": "빈 항목 이름",
+   "json": "{\"\":1}"
+  },
+  {
+   "name": "공백이 든 항목 이름",
+   "json": "{\"a b\":1}"
+  },
+  {
+   "name": "붙임표가 든 항목 이름",
+   "json": "[1,[2,{\"k-\":3}]]"
+  }
+ ],
+ "boards": [
+  {
+   "id": "vector-1",
+   "fingerprint": "c9d16fe6072f2b5949c89208c6946ebd9e04324230d0d0e3100e10aa1fb8ebc2",
+   "electionKey": "b8ec61796423184e62bbf2cc98db7b186cb7a756f725b15d789e80f0e5421009",
+   "issuerKeyFingerprint": "b9c3a25a4d6e81f58b32ffac9c6d4198363f6272a188883cea401d22d879023d",
+   "entries": 30,
+   "head": "838accfdce8802423aa7a7cfeaf33845392207fff684f3f09a6027afe27f6790"
+  },
+  {
+   "id": "vector-2",
+   "fingerprint": "bc0029b4f06510363b9ad93e7844905e16ae574b5838a7bc0b18c3610742b4cd",
+   "electionKey": "6c2df3ad764289bd861b750a945c0a13775bf0cbfc0c214a1239df53a78d946c",
+   "issuerKeyFingerprint": "0cbf4dbbe0a5828b09081ac30bb08453bba1b37ce41175a5b286ada7c528c271",
+   "entries": 13,
+   "head": "ea89b85990bd311a5cd9f91bb4971fc99681aad8445a56a55d008afa20280892"
+  },
+  {
+   "id": "vector-3",
+   "fingerprint": "5b85668d2bf5c04ced75fb9c43df2a6d803e0db53a102c5d64dfd0166b0c6738",
+   "electionKey": "7a8ac1602922c35e9a0e4a781df066745db9d57b49915ecb630e114f5a11f902",
+   "issuerKeyFingerprint": "1e67ebf8992620f1eafcedbe3ccdf5a7fe15e2a301853fd9b406ef9316de1fc8",
+   "entries": 13,
+   "head": "c55f0ab7edffe97f302edfe8a334a0af0a604657fcd1e1be214a9c56bc54f90e"
+  }
+ ]
+}

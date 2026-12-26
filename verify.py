@@ -7,8 +7,15 @@
 타원곡선(RFC 9496)과 RSA-PSS(RFC 8017) 검증도 여기서 직접 구현한다.
 서로 다른 언어·다른 연산 코드로 쓴 두 구현이 같은 결론을 내는지가 이 도구의 목적이다.
 
-사용: python3 verify.py board.json [--json]
+사용: python3 verify.py board.json [--json] [--entries-only] [--expect-config F] [--expect-key H] [--expect-issuer K]
+                                   [--expect-entries N] [--expect-head C] [--receipt 검증코드[:체인값]]…
       python3 verify.py --ceremony ceremony.json   (키 생성 의식의 기록 {"id", "keygen"} 만 확인: 어디까지 왔는지, 중단됐다면 누구 잘못인지)
+
+  --expect-…      공고된 값(선거 지문, 선거 공개키, 발급 키 지문, 마감 때의 기록 수와 체인 머리)과 견준다. 다르면 검증 실패.
+                  이 값들을 견주지 않으면 "기록이 서로 맞는다"는 것만 확인된다: 설정만 바꾼 기록, 뒤를 잘라 낸 기록도 서로는 맞는다.
+  --receipt       내 검증 코드(또는 토큰)가 집계됐는지: COUNTED / SUPERSEDED(같은 투표권의 뒤 기록으로 대체됨) / MISSING. COUNTED 가 아니면 종료 코드 1.
+                  접수 때 받은 체인 값을 ":" 뒤에 붙이면 그것도 견준다(MISMATCH).
+  --entries-only  개표 전의 기록: 개표 기록을 빼고 기록(서명·증명·체인)만 확인한다.
 """
 import hashlib, hmac, itertools, json, re, sys
 
@@ -438,8 +445,40 @@ def issuer_key(e):
     if n % 2 == 0 or not 2048 <= n.bit_length() <= 8192: raise ValueError("발급 공개키: n 은 2048~8192비트의 홀수여야 함")
     return n, ex
 
-def verify(doc):
-    """검증에 성공하면 [문항][칸] 득표를 돌려주고, 하나라도 틀리면 예외를 던진다. 순위 선택 문항의 칸은 순위 조합이다."""
+# ── 선거 지문과 공고할 값 (PROTOCOL.md 5.1절) ──
+NAME = re.compile(r"[A-Za-z0-9_]+")
+
+def canonical(v):
+    """표준형 C(x): 공백 없는 JSON, 객체의 항목은 이름순. 정수가 아닌 수, 올바른 유니코드가 아닌 문자열, 영숫자·밑줄이 아닌 항목 이름은 거부한다."""
+    if v is None: return "null"
+    if v is True: return "true"
+    if v is False: return "false"
+    if type(v) is int:
+        if abs(v) >= 2**53: raise ValueError("표준형: 정수의 범위")
+        return str(v)
+    if type(v) is str:
+        try: v.encode("utf-8")
+        except UnicodeEncodeError: raise ValueError("표준형: 올바른 유니코드가 아닌 문자열") from None
+        return json.dumps(v, ensure_ascii=False)
+    if type(v) is list: return "[" + ",".join(canonical(x) for x in v) + "]"
+    if type(v) is dict:
+        if not all(type(k) is str and NAME.fullmatch(k) for k in v): raise ValueError("표준형: 항목 이름")
+        return "{" + ",".join(f'"{k}":{canonical(v[k])}' for k in sorted(v)) + "}"
+    raise ValueError("표준형: 정수가 아닌 수" if type(v) is float else "표준형: 쓸 수 없는 값")
+
+def election_fingerprint(e):
+    """선거 지문 F = SHA-256("gpyo/election|" + C(선거 설정)). 설정의 모든 것을 덮는다. 공고된 값과 견줄 때만 뜻이 있다."""
+    return sha256(("gpyo/election|" + canonical(e)).encode())
+
+def issuer_key_fingerprint(e):
+    issuer_key(e)
+    return sha256(f"gpyo/issuer|{e['issuerKey']['n']}|{e['issuerKey']['e']}".encode())
+
+def check_entries(doc):
+    """검증 순서 1~3: 위원 키와 발급 키, 기록마다 투표권 서명·revision·표의 증명·검증 코드·체인. 틀리면 예외.
+
+    돌려주는 것은 개표 확인(check_tally)과 출력에 쓰는 값: 문항, 키, 토큰마다 마지막 기록, 체인의 머리.
+    """
     if doc.get("format") != "gpyo-board/v1": raise ValueError("형식")
     e = doc["election"]; eid = e["id"]
     rsa_n, rsa_e = issuer_key(e)
@@ -461,10 +500,15 @@ def verify(doc):
         if sha256(en["ballot"].encode()) != en["receipt"]: raise ValueError(f"기록 {i}: 검증 코드")
         prev = sha256(f"{prev}|{tok}|{en['revision']}|{en['receipt']}".encode())
         if prev != en["chainHash"]: raise ValueError(f"기록 {i}: 체인")
-        last[tok] = (en["revision"], cts)
-    counted = [v[1] for v in last.values()]
+        last[tok] = (en["revision"], cts, i)
+    return {"eid": eid, "contests": contests, "hk": hk, "hs": hs, "threshold": threshold, "tag": tag, "last": last, "head": prev, "entries": len(doc["entries"])}
+
+def check_tally(doc, st):
+    """검증 순서 4~5: 복호화 증명을 확인해 득표를 다시 계산하고 발표된 결과와 견준다. [문항][칸] 득표를 돌려준다."""
+    eid, contests, hs, threshold, tag = st["eid"], st["contests"], st["hs"], st["threshold"], st["tag"]
+    counted = [v[1] for v in st["last"].values()]
     # 3. 개표
-    if not doc.get("tally"): raise ValueError("아직 개표되지 않음")
+    if not doc.get("tally"): raise ValueError("아직 개표되지 않음 (기록만 확인하려면 --entries-only)")
     if len(doc["tally"]["decryptions"]) != len(contests): raise ValueError("문항 수")
     if threshold is None:
         # 전원 방식: 위원 전원의 조각을 그대로 곱한다
@@ -503,6 +547,38 @@ def verify(doc):
     if counts != doc["tally"]["counts"]: raise ValueError(f"발표된 결과 {doc['tally']['counts']} ≠ 다시 계산한 결과 {counts}")
     return counts
 
+def verify(doc):
+    """검증에 성공하면 [문항][칸] 득표를 돌려주고, 하나라도 틀리면 예외를 던진다. 순위 선택 문항의 칸은 순위 조합이다."""
+    return check_tally(doc, check_entries(doc))
+
+def announced(doc, st):
+    """공고와 견줄 값 (PROTOCOL.md 5.1절). 기록이 서로 맞는다는 것만으로는 이 파일이 '그 선거의 기록 전체'인지 알 수 없다."""
+    e = doc["election"]
+    return {"fingerprint": election_fingerprint(e), "electionKey": encode(st["hk"]).hex(), "issuerKeyFingerprint": issuer_key_fingerprint(e),
+            "entries": st["entries"], "head": st["head"], "counted": len(st["last"])}
+
+def receipt_status(doc, st, what, chain=None):
+    """검증 코드(또는 토큰)가 가리키는 기록의 상태: COUNTED(집계됨) / SUPERSEDED(같은 투표권의 뒤 기록으로 대체됨) / MISSING(없음).
+
+    chain 을 주면(접수할 때 받은 체인 값) 그 기록의 체인 값과도 견준다. 다르면 MISMATCH: 기록이 접수된 뒤에 다시 쓰였다.
+    """
+    best = {"query": what, "status": "MISSING"}
+    for i, en in enumerate(doc["entries"]):
+        if what not in (en["receipt"], en["token"]): continue
+        by = st["last"][en["token"]][2]
+        hit = {"query": what, "status": "COUNTED" if by == i else "SUPERSEDED", "index": i, "revision": en["revision"], "receipt": en["receipt"]}
+        if by != i: hit["by"] = by
+        if chain is not None and what == en["receipt"] and chain != en["chainHash"]: hit["status"] = "MISMATCH"
+        if best["status"] == "MISSING" or hit["status"] == "COUNTED": best = hit
+    return best
+
+RECEIPT_WORDS = {
+    "COUNTED": "집계됨",
+    "SUPERSEDED": "집계되지 않음: 같은 투표권의 더 뒤 기록으로 대체됨. 직접 다시 투표한 것이 아니라면 누군가 이 투표권으로 표를 덮어쓴 것이니 선거관리 기구에 알리세요",
+    "MISSING": "이 기록에 없음. 접수됐던 표라면 기록에서 빠진 것이니 선거관리 기구에 알리세요",
+    "MISMATCH": "기록은 있으나 접수 때 받은 체인 값과 다름: 접수된 뒤에 게시판이 다시 쓰였음",
+}
+
 def describe_ceremony(doc):
     """--ceremony: 의식이 어디까지 왔는지, 중단됐다면 누구 잘못인지 알린다. 끝난 의식이 아니면 종료 코드 1."""
     st = ceremony(doc["id"], doc["keygen"])
@@ -521,27 +597,95 @@ def describe_ceremony(doc):
     print(f"  진행 중: {st['stage']} 단계, 기다리는 위원 {st['waiting']}")
     return 1
 
-if __name__ == "__main__":
-    try:
-        if sys.argv[1] == "--ceremony": sys.exit(describe_ceremony(json.load(open(sys.argv[2]))))
-        doc = json.load(open(sys.argv[1]))
-        r = verify(doc)
-        ranked = ranked_results(doc["election"], r)
-        if "--json" in sys.argv[2:]:
-            print(json.dumps({"counts": r, "ranked": ranked}, ensure_ascii=False)); sys.exit(0)
-        print(f"검증 성공: 기록 {len(doc['entries'])}건")
-        for k, (c, row) in enumerate(zip(doc["election"]["contests"], r)):
+class Usage(Exception): pass
+
+EXPECT = {"--expect-config": ("fingerprint", "선거 지문"), "--expect-key": ("electionKey", "선거 공개키"),
+          "--expect-issuer": ("issuerKeyFingerprint", "발급 키 지문"), "--expect-head": ("head", "체인 머리"), "--expect-entries": ("entries", "기록 수")}
+
+def parse_args(argv):
+    """명령줄을 읽는다. 모르는 옵션은 조용히 넘기지 않는다 (--expect-… 를 잘못 적으면 견주지 않고 '성공'이라 할 것이므로)."""
+    o = {"file": None, "json": False, "entries_only": False, "expect": {}, "receipts": []}
+    def hex64(a, v):  # 공고문에서 옮겨 적은 값: 앞뒤 공백과 대문자는 봐준다
+        v = v.strip().lower()
+        if not HEX64.fullmatch(v): raise Usage(f"{a}: 16진 64자여야 함")
+        return v
+    args = iter(argv)
+    for a in args:
+        if a == "--json": o["json"] = True
+        elif a == "--entries-only": o["entries_only"] = True
+        elif a in EXPECT or a == "--receipt":
+            v = next(args, None)
+            if v is None: raise Usage(f"{a} 뒤에 값이 필요함")
+            if a == "--receipt":
+                r, _, ch = v.partition(":")  # <검증 코드 또는 토큰>[:<접수 때 받은 체인 값>]
+                o["receipts"].append((hex64(a, r), hex64(a, ch) if ch else None))
+            elif a == "--expect-entries":
+                if not re.fullmatch(r"0|[1-9][0-9]{0,8}", v.strip()): raise Usage(f"{a}: 0 이상의 정수여야 함")
+                o["expect"]["entries"] = int(v.strip())
+            else: o["expect"][EXPECT[a][0]] = hex64(a, v)
+        elif a.startswith("-"): raise Usage(f"모르는 옵션 {a}")
+        elif o["file"] is None: o["file"] = a
+        else: raise Usage("기록 파일은 하나만 지정함")
+    if o["file"] is None: raise Usage("기록 파일을 지정해야 함")
+    return o
+
+def run(o):
+    """게시판 기록을 검증하고 (종료 코드, 출력할 줄들)을 돌려준다. 검증에서 틀리면 예외."""
+    doc = json.load(open(o["file"]))
+    st = check_entries(doc)
+    fx = announced(doc, st)
+    # 기대값: 하나라도 다르면 기록이 서로 맞더라도 실패다 (다른 선거의 기록이거나, 설정이 바뀌었거나, 뒤가 잘린 기록)
+    diff = [f"{EXPECT[a][1]}: 기대 {o['expect'][key]}, 이 기록 {fx[key]}" for a, (key, _) in EXPECT.items() if key in o["expect"] and o["expect"][key] != fx[key]]
+    if diff: raise ValueError("기대한 값과 다름 — " + "; ".join(diff))
+    counts = ranked = None
+    if not o["entries_only"]:
+        counts = check_tally(doc, st)
+        ranked = ranked_results(doc["election"], counts)
+    receipts = [receipt_status(doc, st, r, ch) for r, ch in o["receipts"]]
+    code = 0 if all(r["status"] == "COUNTED" for r in receipts) else 1
+    if o["json"]:
+        out = {"counts": counts, "ranked": ranked, **fx, "compared": sorted(o["expect"])}
+        if o["receipts"]: out["receipts"] = receipts
+        return code, [json.dumps(out, ensure_ascii=False)]
+    lines = [(f"검증 성공: 기록 {fx['entries']}건, 집계된 표 {fx['counted']}장" if counts is not None else f"기록 확인 성공 (개표는 확인하지 않음): 기록 {fx['entries']}건, 집계 대상 표 {fx['counted']}장")]
+    same = lambda key: "  ← 기대한 값과 같음" if key in o["expect"] else ""
+    lines += [f"  {name}: {fx[key]}{same(key)}" for key, name in EXPECT.values()]
+    missing = [name for a, (key, name) in EXPECT.items() if key not in o["expect"]]
+    if missing: lines.append(f"  주의: 견주지 않은 값이 있음 ({', '.join(missing)}). 이 검증은 기록이 서로 맞는지만 봅니다. 위 값을 선거관리 기구의 공고와 직접 견주거나 --expect-… 로 넘기세요.")
+    if counts is not None:
+        for k, (c, row) in enumerate(zip(doc["election"]["contests"], counts)):
             if k not in ranked:
-                print(" ", c.get("title", ""), dict(zip(c["options"], row))); continue
+                lines.append(f"  {c.get('title', '')} {dict(zip(c['options'], row))}"); continue
             name, res = c["options"], ranked[k]
-            print(" ", c.get("title", ""), "(순위 선택)")
+            lines.append(f"  {c.get('title', '')} (순위 선택)")
             for t, cnt in zip(Contest(doc["election"]["id"], k, c).tuples, row):
-                if cnt: print("     ", " > ".join(name[o] for o in t) or "(기권)", cnt)
+                if cnt: lines.append("      " + (" > ".join(name[o] for o in t) or "(기권)") + f" {cnt}")
             for i, rd in enumerate(res["rounds"]):
                 line = ", ".join(f"{name[o]} {v}" for o, v in enumerate(rd["tallies"]) if v is not None)
                 tail = f" → 탈락: {name[rd['eliminated']]}" + (f" (동률, {rd['tie']})" if "tie" in rd else "") if rd["eliminated"] is not None else ""
-                print(f"    {i + 1}단계: {line} | 기권 처리 {rd['exhausted']} | 분모 {rd['denominator']}{tail}")
-            print("    결과:", {"elected": "당선 " + (name[res["winner"]] if res["winner"] is not None else ""), "no-majority": "과반 득표자 없음",
-                              "tie": "최저 득표 동률 — 선거관리 기구의 결정 필요: " + ", ".join(name[o] for o in res["tied"])}[res["status"]])
+                lines.append(f"    {i + 1}단계: {line} | 기권 처리 {rd['exhausted']} | 분모 {rd['denominator']}{tail}")
+            lines.append("    결과: " + {"elected": "당선 " + (name[res["winner"]] if res["winner"] is not None else ""), "no-majority": "과반 득표자 없음",
+                                        "tie": "최저 득표 동률 — 선거관리 기구의 결정 필요: " + ", ".join(name[o] for o in res["tied"])}[res["status"]])
+    for r in receipts:
+        where = f" (기록 {r['index']}, revision {r['revision']}" + (f", 대체한 기록 {r['by']}" if "by" in r else "") + ")" if "index" in r else ""
+        lines.append(f"  검증 코드 {r['query']}: {r['status']} — {RECEIPT_WORDS[r['status']]}{where}")
+    if code: lines.append("확인 실패: 집계되지 않은 검증 코드가 있음")
+    return code, lines
+
+def main(argv):
+    try:
+        if argv[:1] == ["--ceremony"] and len(argv) == 2: return describe_ceremony(json.load(open(argv[1])))
+        o = parse_args(argv)
+    except Usage as ex:
+        print("사용법 오류:", ex, file=sys.stderr); print("사용:" + __doc__.split("사용:", 1)[1], file=sys.stderr); return 2
     except Exception as ex:
-        print("검증 실패:", ex); sys.exit(1)
+        print("검증 실패:", ex); return 1
+    try:
+        code, lines = run(o)
+    except Exception as ex:
+        print("검증 실패:", ex); return 1
+    print("\n".join(lines))
+    return code
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
