@@ -10,6 +10,8 @@
 사용: python3 verify.py board.json [--json] [--entries-only] [--expect-config F] [--expect-key H] [--expect-issuer K]
                                    [--expect-entries N] [--expect-head C] [--receipt 검증코드[:체인값]]…
       python3 verify.py --ceremony ceremony.json   (키 생성 의식의 기록 {"id", "keygen"} 만 확인: 어디까지 왔는지, 중단됐다면 누구 잘못인지)
+      python3 verify.py --audit gpyo-audit.json [--json] [--expect-receipt R] [--expect-config F] [--expect-key H]
+                                                   (제출 전 감사: "표 열어 보기"로 내려받은 기록의 표가 정말 그 선택을 담고 있는지)
 
   --expect-…      공고된 값(선거 지문, 선거 공개키, 발급 키 지문, 마감 때의 기록 수와 체인 머리)과 견준다. 다르면 검증 실패.
                   이 값들을 견주지 않으면 "기록이 서로 맞는다"는 것만 확인된다: 설정만 바꾼 기록, 뒤를 잘라 낸 기록도 서로는 맞는다.
@@ -579,6 +581,45 @@ RECEIPT_WORDS = {
     "MISMATCH": "기록은 있으나 접수 때 받은 체인 값과 다름: 접수된 뒤에 게시판이 다시 쓰였음",
 }
 
+# ── 제출 전 감사 (PROTOCOL.md 7절) ──
+def audit(rec):
+    """감사 기록(gpyo-audit/v1)의 표가 정말 기록에 적힌 선택을 담고 있는지, 공개된 난수로 다시 암호화해 확인한다. 틀리면 예외.
+
+    돌려주는 것: 문항별 선택(칸 번호와 사람이 읽을 이름), 열어 본 표의 검증 코드, 선거 지문과 선거 공개키.
+    기록에는 토큰이 없으므로 표의 증명은 여기서 보지 않는다 (볼 필요도 없다: 난수를 알면 암호문이 무엇을 담았는지 정확히 안다).
+    """
+    if not isinstance(rec, dict) or rec.get("format") != "gpyo-audit/v1": raise ValueError("형식 (gpyo-audit/v1 이 아님)")
+    if set(rec) != {"format", "election", "ballot", "choices", "opening"}: raise ValueError("감사 기록의 항목")
+    e, ballot, choices, opening = rec["election"], rec["ballot"], rec["choices"], rec["opening"]
+    if not isinstance(e, dict) or not isinstance(e.get("id"), str) or not isinstance(e.get("contests"), list): raise ValueError("선거 설정의 형식")
+    hk, _hs, _need, tag = election_key(e)  # 위원 키 증명(문턱 방식이면 키 생성 의식 전체)을 확인하고 선거 공개키를 구한다
+    contests = [Contest(e["id"], k, c, tag) for k, c in enumerate(e["contests"])]
+    if not isinstance(ballot, str): raise ValueError("표 형식")
+    v = json.loads(ballot)
+    if json.dumps(v, separators=(",", ":")) != ballot: raise ValueError("표준 형태가 아님")
+    if not (type(v) is list and len(v) == 2 and type(v[0]) is int and v[0] == 1 and type(v[1]) is list and len(v[1]) == len(contests)): raise ValueError("표 형식")
+    if type(choices) is not list or type(opening) is not list or len(choices) != len(contests) or len(opening) != len(contests): raise ValueError("문항 수")
+    hk_t, shown = table(hk), []
+    for k, con in enumerate(contests):
+        ch, names = choices[k], e["contests"][k]["options"]
+        if con.tuples is None:
+            if type(ch) is not int or not 0 <= ch < con.cells: raise ValueError(f"문항 {k}: 선택이 범위를 벗어남")
+            cell, label = ch, str(names[ch])
+        else:
+            if type(ch) is not list or not all(type(o) is int for o in ch) or tuple(ch) not in con.tuples: raise ValueError(f"문항 {k}: 허용되지 않는 순위 조합")
+            cell, label = con.tuples.index(tuple(ch)), " > ".join(f"{i + 1}순위 {names[o]}" for i, o in enumerate(ch)) or "(기권)"
+        part, rs = v[1][k], opening[k]
+        if type(part) is not list or len(part) != 3 or type(part[0]) is not list or len(part[0]) != con.cells or type(rs) is not list or len(rs) != con.cells: raise ValueError(f"문항 {k}: 칸 수")
+        for i, (pair, r) in enumerate(zip(part[0], rs)):
+            if type(pair) is not list or len(pair) != 2: raise ValueError(f"문항 {k} 칸 {i}: 암호문 형식")
+            a, b, r = point(pair[0]), point(pair[1]), scalar(r)
+            want_b = mul_table(hk_t, r)
+            if i == cell: want_b = add(want_b, BASE)
+            if encode(mul_table(BASE_T, r)) != encode(a) or encode(want_b) != encode(b):
+                raise ValueError(f"문항 {k} 칸 {i}: 암호문이 {1 if i == cell else 0} 의 암호화가 아님. 이 표는 기록에 적힌 선택을 담고 있지 않음")
+        shown.append({"contest": k, "title": e["contests"][k].get("title", ""), "choice": ch, "cell": cell, "label": label, "ranked": con.tuples is not None})
+    return {"choices": shown, "receipt": sha256(ballot.encode()), "fingerprint": election_fingerprint(e), "electionKey": encode(hk).hex()}
+
 def describe_ceremony(doc):
     """--ceremony: 의식이 어디까지 왔는지, 중단됐다면 누구 잘못인지 알린다. 끝난 의식이 아니면 종료 코드 1."""
     st = ceremony(doc["id"], doc["keygen"])
@@ -604,7 +645,7 @@ EXPECT = {"--expect-config": ("fingerprint", "선거 지문"), "--expect-key": (
 
 def parse_args(argv):
     """명령줄을 읽는다. 모르는 옵션은 조용히 넘기지 않는다 (--expect-… 를 잘못 적으면 견주지 않고 '성공'이라 할 것이므로)."""
-    o = {"file": None, "json": False, "entries_only": False, "expect": {}, "receipts": []}
+    o = {"file": None, "json": False, "entries_only": False, "audit": False, "expect": {}, "receipts": []}
     def hex64(a, v):  # 공고문에서 옮겨 적은 값: 앞뒤 공백과 대문자는 봐준다
         v = v.strip().lower()
         if not HEX64.fullmatch(v): raise Usage(f"{a}: 16진 64자여야 함")
@@ -613,10 +654,12 @@ def parse_args(argv):
     for a in args:
         if a == "--json": o["json"] = True
         elif a == "--entries-only": o["entries_only"] = True
-        elif a in EXPECT or a == "--receipt":
+        elif a == "--audit": o["audit"] = True
+        elif a in EXPECT or a in ("--receipt", "--expect-receipt"):
             v = next(args, None)
             if v is None: raise Usage(f"{a} 뒤에 값이 필요함")
-            if a == "--receipt":
+            if a == "--expect-receipt": o["expect"]["receipt"] = hex64(a, v)
+            elif a == "--receipt":
                 r, _, ch = v.partition(":")  # <검증 코드 또는 토큰>[:<접수 때 받은 체인 값>]
                 o["receipts"].append((hex64(a, r), hex64(a, ch) if ch else None))
             elif a == "--expect-entries":
@@ -627,10 +670,32 @@ def parse_args(argv):
         elif o["file"] is None: o["file"] = a
         else: raise Usage("기록 파일은 하나만 지정함")
     if o["file"] is None: raise Usage("기록 파일을 지정해야 함")
+    # 감사 기록에는 게시판이 없고, 게시판 기록에는 열어 본 표가 없다: 뜻이 없는 조합은 견준 것처럼 보이지 않게 거부한다
+    wrong = (set(o["expect"]) & {"head", "entries", "issuerKeyFingerprint"} or o["receipts"] or o["entries_only"]) if o["audit"] else "receipt" in o["expect"]
+    if wrong: raise Usage("--audit 에는 --expect-config, --expect-key, --expect-receipt 만 쓸 수 있고, --expect-receipt 는 --audit 에만 씀")
     return o
+
+def run_audit(o):
+    """감사 기록을 확인하고 (종료 코드, 출력할 줄들)을 돌려준다."""
+    res = audit(json.load(open(o["file"])))
+    names = {"fingerprint": "선거 지문", "electionKey": "선거 공개키", "receipt": "열어 본 표의 검증 코드"}
+    diff = [f"{names[k]}: 기대 {want}, 이 기록 {res[k]}" for k, want in o["expect"].items() if want != res[k]]
+    if diff: raise ValueError("기대한 값과 다름 — " + "; ".join(diff))
+    if o["json"]: return 0, [json.dumps({"audit": True, **res, "compared": sorted(o["expect"])}, ensure_ascii=False)]
+    same = lambda key: "  ← 기대한 값과 같음" if key in o["expect"] else ""
+    lines = ["감사 성공: 이 표는 아래 선택을 담고 있음. 화면에서 고른 것과 같은지 직접 견주세요 (기록의 선택은 브라우저가 적은 것입니다)."]
+    lines += [f"  문항 {c['contest'] + 1}{' ' + c['title'] if c['title'] else ''}{' (순위 선택)' if c['ranked'] else ''}: {c['label']}" for c in res["choices"]]
+    lines += [f"  열어 본 표의 검증 코드: {res['receipt']}{same('receipt')}",
+              "    열어 보기를 고르기 전에 화면에 나온 검증 코드와 같아야 합니다. 다르면 브라우저가 열어 보라는 요청을 받은 뒤에 표를 바꾼 것입니다.",
+              "    이 표는 이제 비밀이 아닙니다. 제출되어서는 안 되고, 게시판에 이 검증 코드가 있어서도 안 됩니다.",
+              f"  선거 지문: {res['fingerprint']}{same('fingerprint')}", f"  선거 공개키: {res['electionKey']}{same('electionKey')}"]
+    if not {"fingerprint", "electionKey"} & set(o["expect"]):
+        lines.append("  주의: 선거 지문과 선거 공개키를 견주지 않았음. 공고된 키가 아닌 키로 암호화된 표는 감사를 통과해도 개표 위원이 아닌 사람이 읽을 수 있습니다 (--expect-config, --expect-key).")
+    return 0, lines
 
 def run(o):
     """게시판 기록을 검증하고 (종료 코드, 출력할 줄들)을 돌려준다. 검증에서 틀리면 예외."""
+    if o["audit"]: return run_audit(o)
     doc = json.load(open(o["file"]))
     st = check_entries(doc)
     fx = announced(doc, st)
@@ -683,7 +748,7 @@ def main(argv):
     try:
         code, lines = run(o)
     except Exception as ex:
-        print("검증 실패:", ex); return 1
+        print("감사 실패:" if o["audit"] else "검증 실패:", ex); return 1
     print("\n".join(lines))
     return code
 
