@@ -423,11 +423,26 @@ def election_key(e):
     for h in hs: hk = add(hk, h)
     return hk, hs, None, ""
 
+ISSUER_HEX = re.compile(r"[1-9a-f][0-9a-f]*")  # 16진 소문자, 앞자리 0 없음 (fullmatch 로 쓴다)
+
+def issuer_key(e):
+    """발급 공개키 (n, e). 규약 4절의 조건을 확인한다: e = 65537, n 은 2048~8192비트의 홀수, 둘 다 앞자리 0 없는 16진 소문자.
+
+    e = 1 이면 PSS 인코딩 자체가 "서명"이라 비밀키 없이 누구나 투표권을 만들 수 있다. 그런 설정의 기록은 서명을 보기 전에 거부한다.
+    """
+    k = e.get("issuerKey") if isinstance(e, dict) else None
+    if not isinstance(k, dict) or not all(isinstance(k.get(x), str) for x in ("n", "e")): raise ValueError("발급 공개키의 형식")
+    if len(k["n"]) > 2048 or len(k["e"]) > 8 or not ISSUER_HEX.fullmatch(k["n"]) or not ISSUER_HEX.fullmatch(k["e"]): raise ValueError("발급 공개키의 형식 (앞자리 0 없는 16진 소문자)")
+    n, ex = int(k["n"], 16), int(k["e"], 16)
+    if ex != 65537: raise ValueError("발급 공개키: e 는 65537 이어야 함")
+    if n % 2 == 0 or not 2048 <= n.bit_length() <= 8192: raise ValueError("발급 공개키: n 은 2048~8192비트의 홀수여야 함")
+    return n, ex
+
 def verify(doc):
     """검증에 성공하면 [문항][칸] 득표를 돌려주고, 하나라도 틀리면 예외를 던진다. 순위 선택 문항의 칸은 순위 조합이다."""
     if doc.get("format") != "gpyo-board/v1": raise ValueError("형식")
     e = doc["election"]; eid = e["id"]
-    rsa_n, rsa_e = int(e["issuerKey"]["n"], 16), int(e["issuerKey"]["e"], 16)
+    rsa_n, rsa_e = issuer_key(e)
     # 1. 개표 위원 키 (문턱 방식이면 키 생성 의식 전체). threshold 는 복호화에 필요한 위원 수이고 전원 방식이면 None
     hk, hs, threshold, tag = election_key(e)
     contests = [Contest(eid, k, c, tag) for k, c in enumerate(e["contests"])]

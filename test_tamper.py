@@ -47,6 +47,23 @@ def upper(d): E(d)[0]["ballot"] = E(d)[0]["ballot"].upper()
 def other_election(d): d["election"]["id"] += "x"
 def no_revote(d): d["election"]["allowRevote"] = False
 
+
+# ── 발급 공개키 (규약 4절): 조건이나 표기가 다른 키는 서명을 보기 전에 거부해야 한다 ──
+IK = lambda d: d["election"]["issuerKey"]
+def issuer(**kw):
+    def f(d):
+        for key, val in kw.items(): IK(d)[key] = val(IK(d)[key]) if callable(val) else val
+    return f
+def forge_e1(d):
+    """e 를 1 로 바꾸면 s^1 mod n = s 이므로, PSS 인코딩(원래 서명을 공개 지수로 푼 값) 자체가 유효한 서명이 된다. 비밀키가 필요 없다."""
+    n, k = int(IK(d)["n"], 16), (len(IK(d)["n"]) + 1) // 2
+    for en in E(d): en["signature"] = pow(int(en["signature"], 16), int(IK(d)["e"], 16), n).to_bytes(k, "big").hex()
+    IK(d)["e"] = "1"
+# 시험 도구의 확인: 지어낸 서명은 정말 e = 1 에서 통과하는 서명이다 (거부는 키 검사 덕분이지 서명이 틀려서가 아니다)
+from verify import pss_verify
+_d = copy.deepcopy(doc); forge_e1(_d)
+assert all(pss_verify(int(IK(_d)["n"], 16), 1, f"gpyo/token|{_d['election']['id']}|{en['token']}".encode(), bytes.fromhex(en["signature"])) for en in E(_d))
+
 # ── 순위 선택 문항 (기록의 문항 2·3: 후보 3명 2순위까지, 문항 4: 후보 4명 1순위만·기권 허용) ──
 EL = doc["election"]
 HK, HS, NEED, TAG = election_key(EL)  # 선거 공개키, 위원별 검증 키, 문턱(전원 방식이면 None), 키 꼬리표
@@ -185,7 +202,21 @@ cases = [("칸 순서 바꿈", swap_cells), ("합계 증명 변조", edit_proof)
          ("순위: 모르는 문항 유형", conf(R1, type="borda"), "모르는 유형"),
          # 형식: 16진 값 끝에 줄바꿈 (값은 같게 읽히지만 정해진 표기가 아니다)
          ("복호화 조각 끝에 줄바꿈", newline("d"), "점 형식"),
-         ("복호화 증명 끝에 줄바꿈", newline("proof", "z"), "스칼라 형식")]
+         ("복호화 증명 끝에 줄바꿈", newline("proof", "z"), "스칼라 형식"),
+         # 발급 공개키
+         ("발급 키: e = 1 로 바꾸고 비밀키 없이 서명을 지어냄", forge_e1, "발급 공개키"),
+         ("발급 키: e = 3", issuer(e="3"), "발급 공개키"),
+         ("발급 키: e 앞에 0 을 붙임", issuer(e="010001"), "발급 공개키"),
+         ("발급 키: e 를 대문자·0x 로", issuer(e="0X10001"), "발급 공개키"),
+         ("발급 키: e 끝에 줄바꿈", issuer(e="10001\n"), "발급 공개키"),
+         ("발급 키: n 을 대문자로", issuer(n=str.upper), "발급 공개키"),
+         ("발급 키: n 앞에 0 을 붙임", issuer(n=lambda n: "0" + n), "발급 공개키"),
+         ("발급 키: n 에 밑줄을 넣음 (파이썬 int 는 받는다)", issuer(n=lambda n: n[:4] + "_" + n[4:]), "발급 공개키"),
+         ("발급 키: 짝수 n", issuer(n=lambda n: n[:-1] + "0"), "발급 공개키"),
+         ("발급 키: 1024비트 n", issuer(n=lambda n: n[:255] + "1"), "발급 공개키"),
+         ("발급 키: 8192비트를 넘는 n", issuer(n=lambda n: n * 9), "발급 공개키"),
+         ("발급 키: n 이 문자열이 아님", issuer(n=lambda n: int(n, 16)), "발급 공개키"),
+         ("발급 키: 없음", lambda d: d["election"].pop("issuerKey"), "발급 공개키")]
 if THRESHOLD:
     from tamper_threshold import threshold_cases
     cases += threshold_cases(doc, json.load(open(sys.argv[2])), dict(HK=HK, HS=HS, NEED=NEED, TAG=TAG, CON=CON, R1=R1, reseal=reseal, forged_contest=forged_contest, cells=cells))
